@@ -1,0 +1,314 @@
+/* Full-screen Glass Image Preview Lightbox */
+.lb-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lb-dialog::backdrop {
+  background: transparent;
+}
+
+.lb-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgb(245 245 243 / .62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme="dark"] .lb-backdrop {
+  background: rgb(8 14 18 / .66);
+}
+
+.lb-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+/* Full-bleed stage so floating glass controls refract the image underneath */
+.lb-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.lb-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  will-change: transform;
+  transition: transform .36s cubic-bezier(.22, 1, .36, 1);
+}
+
+.lb-track.is-dragging,
+.lb-track.is-instant {
+  transition: none;
+}
+
+.lb-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.lb-slide img {
+  flex: 0 0 auto;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+  transform-origin: center center;
+  transition: transform .32s cubic-bezier(.32, .72, 0, 1);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.lb-dialog.is-zoomed .lb-slide img {
+  cursor: grab;
+  will-change: transform;
+}
+
+.lb-dialog.is-panning .lb-slide img {
+  cursor: grabbing;
+  transition: none;
+  will-change: transform;
+}
+
+/* Floating Glass Top Bar */
+.lb-top {
+  position: absolute;
+  inset: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) auto max(14px, env(safe-area-inset-left));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  pointer-events: none;
+}
+
+.lb-top > * {
+  pointer-events: auto;
+}
+
+.lb-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+  max-width: min(420px, calc(100vw - 180px));
+  height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+}
+
+.lb-counter {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: .8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-title {
+  position: relative;
+  z-index: 1;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-size: .84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: .9;
+}
+
+.lb-actions {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.lb-glass-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease, opacity .2s ease;
+}
+
+.lb-glass-btn:focus,
+.lb-glass-btn:focus-visible,
+.lb-thumb:focus,
+.lb-thumb:focus-visible {
+  outline: none;
+}
+
+.lb-glass-btn:hover { transform: scale(1.06); }
+.lb-glass-btn:active { transform: scale(.94); }
+
+.lb-glass-btn svg {
+  position: relative;
+  z-index: 1;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Prev / Next Glass Buttons — use `translate` so `transform: scale()` never breaks centering */
+.lb-nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 4;
+}
+
+.lb-nav--prev { left: max(14px, env(safe-area-inset-left)); }
+.lb-nav--next { right: max(14px, env(safe-area-inset-right)); }
+
+.lb-dialog.is-zoomed .lb-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Floating Bottom Caption + Concentric iOS-style Glass Thumbnail Dock */
+.lb-bottom {
+  position: absolute;
+  inset: auto max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .55rem;
+  pointer-events: none;
+}
+
+.lb-bottom > * {
+  pointer-events: auto;
+}
+
+.lb-caption {
+  padding: .32rem .85rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: .82rem;
+  color: var(--text);
+  text-align: center;
+  max-width: min(560px, 90vw);
+}
+
+.lb-thumbs {
+  display: flex;
+  gap: .45rem;
+  max-width: min(640px, 94vw);
+  overflow-x: auto;
+  padding: 6px;
+  border-radius: 18px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lb-thumbs::-webkit-scrollbar { display: none; }
+
+.lb-thumb {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 56px;
+  height: 38px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  corner-shape: superellipse(1.35);
+  background: rgb(255 255 255 / .08);
+  overflow: hidden;
+  opacity: .55;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .2s ease, border-color .2s ease;
+}
+
+.lb-thumb:hover { opacity: .88; }
+
+.lb-thumb.is-active {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.lb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  [data-lb-zoom] {
+    display: none;
+  }
+
+  .lb-slide img {
+    cursor: default;
+  }
+}
+
+@media (max-width: 640px) {
+  .lb-meta-pill {
+    max-width: calc(100vw - 124px);
+    height: 40px;
+    padding: 0 .8rem;
+  }
+
+  .lb-glass-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .lb-nav {
+    display: none;
+  }
+
+  .lb-thumb {
+    width: 48px;
+    height: 34px;
+  }
+}

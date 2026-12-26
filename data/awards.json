@@ -1,0 +1,54 @@
+[
+  {
+    "id": "hackathon-4safe",
+    "category": "Award",
+    "featured": true,
+    "title": "1st Runner-Up — Digital Future Bootcamp and Vibe Coding Hackathon",
+    "issuer": "APT Young Professionals and Students Programme",
+    "date": "Dec 2026",
+    "description": "Achieved 1st Runner-Up with Team 4Safe by developing an innovative personal safety solution.",
+    "story": [
+      "Collaborated with a 4-member team to develop 4Safe, a personal safety application designed to help users respond to emergencies even when their phones are locked or running in the background.",
+      "Contributed to product planning, architecture, implementation, and presentation under hackathon time constraints."
+    ],
+    "highlights": [
+      "1st Runner-Up",
+      "Hackathon",
+      "Teamwork",
+      "Innovation"
+    ],
+    "images": [
+      "assets/awards/apt/1.webp",
+      "assets/awards/apt/2.webp",
+      "assets/awards/apt/3.webp",
+      "assets/awards/apt/4.webp",
+      "assets/awards/apt/5.webp",
+      "assets/awards/apt/6.webp"
+    ],
+    "link": ""
+  },
+  {
+    "id": "product-egils",
+    "category": "Award",
+    "featured": true,
+    "title": "First Prize — UCSY Product Show and Job Fair 2026",
+    "issuer": "University of Computer Studies, Yangon",
+    "date": "Aug 2026",
+    "description": "Recognized with First Prize at the UCSY Product Show and Job Fair 2026 for EGILS, an AI-powered e-learning platform integrating mentor, scholar, and financial management with AI-assisted learning and automated exam assessment.",
+    "story": [
+      "Collaborated with the development team to build EGILS, an integrated e-learning platform featuring AI-assisted learning, AI-based examinations, mentor management, scholar management, and financial management.",
+      "Contributed to backend development using Python and FastAPI, helping implement backend services and support the platform's core functionalities."
+    ],
+    "highlights": [
+      "First Prize",
+      "Product Show",
+      "Innovation"
+    ],
+    "images": [
+      "assets/awards/egils/1.webp",
+      "assets/awards/egils/2.webp",
+      "assets/awards/egils/3.webp"
+    ],
+    "link": ""
+  }
+]

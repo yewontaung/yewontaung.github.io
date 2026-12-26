@@ -1,0 +1,124 @@
+/* Education: concise strip on desktop, full-width stacked card on mobile */
+#education {
+  padding-bottom: clamp(5rem, 11vw, 8rem);
+}
+
+.edu-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(1.1rem, 2.5vw, 1.65rem) clamp(1.15rem, 3vw, 1.85rem);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  corner-shape: superellipse(1.35);
+  background: var(--surface);
+}
+
+.edu-primary { min-width: 0; }
+
+.edu-uni {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  margin-bottom: .45rem;
+}
+
+.edu-logo {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  corner-shape: superellipse(1.25);
+  background: #ffffff;
+  object-fit: contain;
+}
+
+.edu-uni-meta { min-width: 0; }
+
+.edu-year {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: .2rem;
+}
+
+.edu-primary h3 { font-size: clamp(1.02rem, 2.4vw, 1.28rem); line-height: 1.25; }
+
+.edu-degree {
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.edu-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .7rem;
+}
+
+.edu-pills li {
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 500;
+}
+
+.edu-gpa {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--line);
+}
+
+.edu-gpa-label {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.edu-gpa-val {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: clamp(1.65rem, 3.5vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .edu-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .9rem;
+    padding: 1.05rem;
+  }
+
+  .edu-uni { gap: .75rem; margin-bottom: .5rem; }
+  .edu-logo { width: 42px; height: 42px; border-radius: 11px; }
+  .edu-primary h3 { font-size: 1rem; }
+  .edu-degree { font-size: .86rem; }
+  .edu-pills { margin-top: .55rem; }
+  .edu-pills li { font-size: .74rem; padding: .18rem .58rem; }
+
+  .edu-gpa {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-left: 0;
+    padding-top: .75rem;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .edu-gpa-val { font-size: 1.45rem; }
+}

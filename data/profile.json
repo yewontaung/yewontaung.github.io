@@ -1,0 +1,12 @@
+{
+  "cv": "assets/cv.pdf",
+  "email": "yewontaung798@gmail.com",
+  "phone": "+95 9 269 102 492",
+  "location": "Yangon, Myanmar",
+  "socials": [
+    { "name": "GitHub", "url": "https://github.com/yewontaung" },
+    { "name": "LinkedIn", "url": "https://www.linkedin.com/in/ye-wont-aung-40533b432" },
+    { "name": "Facebook", "url": "https://www.facebook.com/ye.w.aung.596459" },
+    { "name": "Telegram", "url": "https://t.me/yewontaung" }
+  ]
+}

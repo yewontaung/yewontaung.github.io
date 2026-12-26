@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-label="Ye Wont Aung profile illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="100%" stop-color="#c7d2fe"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#3730a3"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.6">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="400" height="480" fill="url(#bg)"/>
+  <rect width="400" height="480" fill="url(#glow)"/>
+
+  <!-- Subtle background geometry -->
+  <circle cx="330" cy="90" r="64" fill="#6366f1" fill-opacity="0.1"/>
+  <circle cx="65" cy="390" r="85" fill="#3b82f6" fill-opacity="0.08"/>
+
+  <!-- Shoulders / Sweater -->
+  <path d="M56 480 C60 368, 120 330, 200 330 C280 330, 340 368, 344 480 Z" fill="url(#shirt)"/>
+  <path d="M158 334 Q200 362 242 334" fill="none" stroke="#e0e7ff" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Neck -->
+  <rect x="172" y="272" width="56" height="72" rx="24" fill="#e8b89a"/>
+  <path d="M172 292 Q200 314 228 292" fill="#d49e7e" opacity="0.55"/>
+
+  <!-- Ears -->
+  <ellipse cx="122" cy="212" rx="14" ry="22" fill="#e8b89a"/>
+  <ellipse cx="278" cy="212" rx="14" ry="22" fill="#e8b89a"/>
+
+  <!-- Face -->
+  <path d="M124 188 C124 118, 276 118, 276 188 C276 258, 242 296, 200 296 C158 296, 124 258, 124 188 Z" fill="#f2c6aa"/>
+
+  <!-- Hair -->
+  <path d="M120 192 C116 122, 156 84, 206 86 C262 88, 286 130, 280 192 C274 156, 250 138, 214 136 C178 134, 144 150, 120 192 Z" fill="#1e2436"/>
+  <path d="M148 132 Q202 106 256 134" fill="none" stroke="#2f3852" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Eyes & Brows -->
+  <path d="M150 178 Q166 171 182 177" fill="none" stroke="#1e2436" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M218 177 Q234 171 250 178" fill="none" stroke="#1e2436" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="166" cy="202" r="6.5" fill="#1e2436"/>
+  <circle cx="234" cy="202" r="6.5" fill="#1e2436"/>
+  <circle cx="168.5" cy="199.5" r="2" fill="#ffffff"/>
+  <circle cx="236.5" cy="199.5" r="2" fill="#ffffff"/>
+
+  <!-- Glasses -->
+  <g fill="none" stroke="#312e81" stroke-width="4">
+    <rect x="140" y="185" width="50" height="34" rx="11"/>
+    <rect x="210" y="185" width="50" height="34" rx="11"/>
+    <path d="M190 201 H210"/>
+  </g>
+
+  <!-- Subtle Nose & Smile -->
+  <path d="M200 206 L196 230 Q200 234 205 231" fill="none" stroke="#cf9677" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M180 252 Q200 266 220 252" fill="none" stroke="#a6684f" stroke-width="3.8" stroke-linecap="round"/>
+
+  <!-- Minimal Dev Badge -->
+  <rect x="252" y="388" width="92" height="34" rx="17" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="298" y="410" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" fill="#4f46e5">&lt;dev /&gt;</text>
+</svg>

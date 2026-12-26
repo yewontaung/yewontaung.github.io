@@ -1,0 +1,306 @@
+/* Split-View Chronological Timeline + Minimal Borderless Blog Reader */
+.timeline-split {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 2.25rem;
+}
+
+.timeline-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.timeline-year-group {
+  position: relative;
+  min-width: 0;
+}
+
+/* Liquid Glass Sticky Year Pill */
+.timeline-year {
+  position: sticky;
+  top: 5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: .75rem;
+  padding: .28rem .9rem;
+  border: 0 !important;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: 0 4px 20px rgb(0 0 0 / .10);
+}
+
+.timeline-year-text {
+  position: relative;
+  z-index: 1;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--accent);
+}
+
+.timeline-nodes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  padding-left: 1.35rem;
+  border-left: 1px solid var(--line-strong);
+  margin-left: .65rem;
+  min-width: 0;
+}
+
+.timeline-node {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  corner-shape: superellipse(1.3);
+  background: var(--surface);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.timeline-node::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.35rem - 5.5px);
+  top: 1.35rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--bg);
+  transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+
+.timeline-node:hover {
+  border-color: var(--line-strong);
+}
+
+.timeline-node.is-active {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-node.is-active::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: scale(1.18);
+}
+
+.timeline-trigger {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  width: 100%;
+  padding: .9rem 1rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.timeline-trigger:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.timeline-mini-thumb {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  corner-shape: superellipse(1.25);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.timeline-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.timeline-photo-pill {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgb(11 19 22 / .78);
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: .64rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-node-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.timeline-node-meta {
+  display: block;
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--accent);
+  margin-bottom: .18rem;
+}
+
+.timeline-node-body h3 {
+  font-size: .98rem;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.timeline-node-issuer {
+  display: block;
+  margin-top: .15rem;
+  font-size: .8rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Minimal Borderless Sticky Desktop Reader Pane */
+.timeline-reader {
+  position: sticky;
+  top: 5.5rem;
+  max-height: calc(100svh - 6.75rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: .25rem .35rem .75rem 0;
+  min-width: 0;
+}
+
+.timeline-reader .gallery-stage {
+  aspect-ratio: 16 / 9;
+  max-height: 38svh;
+}
+
+.reader-meta {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--accent);
+  margin-bottom: .4rem;
+}
+
+.timeline-reader h2 {
+  font-size: clamp(1.38rem, 2.5vw, 1.75rem);
+  line-height: 1.18;
+  margin-bottom: 1.1rem;
+}
+
+.reader-prose {
+  display: grid;
+  gap: .85rem;
+  margin-top: 1.15rem;
+  color: color-mix(in srgb, var(--text) 84%, var(--bg));
+  font-size: .96rem;
+  line-height: 1.72;
+}
+
+.reader-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Mobile Accordion inside Timeline Nodes */
+.timeline-mobile-drawer {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .timeline-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .timeline-reader {
+    display: none;
+  }
+
+  .timeline-nodes {
+    margin-left: .25rem;
+    padding-left: .9rem;
+  }
+
+  .timeline-node::before {
+    left: calc(-.9rem - 5.5px);
+  }
+
+  /* On mobile, highlight uses .is-open instead of desktop .is-active */
+  .timeline-node.is-active:not(.is-open) {
+    border-color: var(--line);
+    box-shadow: none;
+  }
+
+  .timeline-node.is-active:not(.is-open)::before {
+    border-color: var(--line-strong);
+    background: var(--bg);
+    transform: none;
+  }
+
+  .timeline-node.is-open {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .timeline-node.is-open::before {
+    border-color: var(--accent);
+    background: var(--accent);
+    transform: scale(1.18);
+  }
+
+  .timeline-mobile-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .55s cubic-bezier(.32, .72, 0, 1),
+                opacity .42s ease;
+  }
+
+  .timeline-node.is-open .timeline-mobile-drawer {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .timeline-mobile-inner {
+    overflow: hidden;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .timeline-mobile-content {
+    padding: 0 .9rem 1rem;
+    display: grid;
+    gap: .85rem;
+    min-width: 0;
+  }
+
+  .timeline-mobile-content .reader-prose {
+    margin-top: 0;
+    font-size: .92rem;
+  }
+}

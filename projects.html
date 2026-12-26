@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Projects and case studies by Ye Wont Aung.">
+    <title>Projects | Ye Wont Aung</title>
+    <link rel="icon" href="assets/favicon.svg">
+
+    <script src="js/theme.js"></script>
+    <script src="js/snow.js" defer></script>
+    <script src="js/glass.js" defer></script>
+
+    <link rel="preload" href="data/profile.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/projects.json" as="fetch" crossorigin>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/nav.css">
+    <link rel="stylesheet" href="css/sections.css">
+    <link rel="stylesheet" href="css/projects-page.css">
+    <link rel="stylesheet" href="css/footer.css">
+
+    <link rel="stylesheet" href="css/lightbox.css">
+    <script src="js/lightbox.js" defer></script>
+
+
+    <script src="js/profile.js" defer></script>
+    <script src="js/video-player.js" defer></script>
+    <script src="js/projects-page.js" defer></script>
+</head>
+
+<body>
+    <div class="bg-decor" aria-hidden="true"></div>
+
+    <!-- 3-part Telegram-inspired Glass Navbar -->
+    <nav class="nav nav--projects" aria-label="Projects navigation">
+        <div data-glass data-glass-shape="circle" data-glass-depth="36" data-glass-blur="1" data-glass-bezel="32"
+            class="nav-profile-glass">
+            <a href="index.html" class="nav-profile-link" aria-label="Back to home">
+                <span class="nav-profile-avatar">
+                    <img src="assets/hero.png" alt="Ye Wont Aung" width="38" height="38"
+                        onerror="this.onerror=null; this.src='assets/hero-placeholder.svg'">
+                </span>
+            </a>
+        </div>
+
+        <div data-glass data-glass-depth="36" data-glass-blur="1" data-glass-bezel="32"
+            class="nav-pill nav-pill--context" id="nav-context-pill">
+            <a href="projects.html" class="nav-context-back" id="nav-context-back" aria-label="All projects" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+            <svg class="nav-context-icon" id="nav-context-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span class="nav-context-title" id="nav-context-title">Projects</span>
+        </div>
+
+        <div data-glass data-glass-shape="circle" data-glass-depth="36" data-glass-blur="1" data-glass-bezel="32"
+            class="theme-glass">
+            <button type="button" class="theme-toggle" aria-label="Toggle light or dark theme">
+                <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+                </svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path
+                        d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container page-main" id="projects-root"></main>
+
+    <footer id="contact" class="footer">
+        <div class="container">
+            <h2>Let's work together</h2>
+            <p class="footer-sub">Open to internships, junior roles, and interesting builds.</p>
+            <ul class="contact-info" data-contact></ul>
+            <ul class="socials" data-socials></ul>
+            <p class="copyright">© <span id="year"></span> Ye Wont Aung</p>
+        </div>
+    </footer>
+</body>
+
+</html>

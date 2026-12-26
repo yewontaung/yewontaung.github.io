@@ -1,0 +1,105 @@
+/* Simple, centered footer with clean whitespace separation from Education */
+.footer {
+  min-height: 46svh;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(4.5rem, 10vw, 7rem) 2.75rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.footer h2 { margin-bottom: .45rem; }
+
+.footer-sub {
+  color: var(--muted);
+  font-size: .95rem;
+  margin-bottom: 1.75rem;
+}
+
+.footer .contact-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  max-width: 640px;
+  margin: 0 auto .9rem;
+}
+
+.contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .52rem .78rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  corner-shape: superellipse(1.15);
+  background: var(--surface);
+}
+
+.contact-icon {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.contact-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.contact-value {
+  font-size: .86rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+a.contact-value:hover { color: var(--accent); }
+
+.copy-btn {
+  padding: .22rem .55rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font: 600 .72rem Inter, sans-serif;
+  cursor: pointer;
+}
+
+.copy-btn:hover { color: var(--accent); }
+.copy-btn.copied { background: var(--accent); color: var(--on-accent); }
+
+.footer .socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .44rem .88rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  corner-shape: superellipse(1.15);
+  background: var(--surface);
+  font-size: .84rem;
+  font-weight: 500;
+  color: var(--text);
+  transition: border-color .2s, color .2s;
+}
+
+.social-link:hover { border-color: var(--accent); color: var(--accent); }
+.social-link svg { width: 14px; height: 14px; fill: currentColor; }
+
+.footer .copyright {
+  margin-top: 2.5rem;
+  font-size: .84rem;
+  color: var(--muted);
+}

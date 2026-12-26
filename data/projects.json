@@ -1,0 +1,143 @@
+[
+  {
+    "id": "travella",
+    "title": "Travella",
+    "category": "Full-Stack",
+    "year": "2025",
+    "description": "Travella is a web-based travel booking platform designed to connect travelers with tour packages and travel services. It provides a centralized platform for exploring destinations, booking trips, submitting payments, sharing reviews, and communicating with travel administrators.",
+    "image": "assets/projects/travella/travella.webp",
+    "images": [
+      "assets/projects/travella/travella.webp",
+      "assets/projects/travella/2.webp",
+      "assets/projects/travella/3.webp",
+      "assets/projects/travella/4.webp"
+    ],
+    "tags": [
+      "Python",
+      "Django",
+      "Bootstrap",
+      "SQLite"
+    ],
+    "repos": [
+      {
+        "label": "Travella source code",
+        "stack": "Django",
+        "role": "Full-Stack MVC project with Python, Django, HTML, CSS, and JavaScript.",
+        "url": "https://github.com/yewontaung/travella"
+      }
+    ],
+    "contributors": [
+      {
+        "name": "Htet Nadi",
+        "role": "Developer",
+        "url": "https://github.com/HtetNadi3"
+      },
+      {
+        "name": "Shwe Sin Phoo Lwin",
+        "role": "Developer",
+        "url": "https://github.com/ShweSin13"
+      },
+      {
+        "name": "Than Thar Linn Latt",
+        "role": "Developer",
+        "url": "https://github.com/TTLinnLatt"
+      }
+    ],
+    "overview": [
+      "Developed a responsive travel booking website with destination browsing, tour package exploration, and reservation management.",
+      "Built an administrative dashboard, automated booking workflows, manual payment verification, and real-time customer support."
+    ],
+    "highlights": [
+      "Python and Django for backend development, business logic, and MVC architecture.",
+      "Bootstrap, HTML, CSS, and JavaScript for responsive UI and interactive user experiences.",
+      "Django Channels and WebSockets for real-time customer-admin messaging.",
+      "Daphne as the ASGI server for handling asynchronous communication.",
+      "SQLite for application data storage and management."
+    ]
+  },
+  {
+    "id": "4Safe",
+    "title": "4Safe",
+    "category": "Mobile",
+    "year": "2026",
+    "description": "4Safe is a women-focused personal safety mobile application designed to help women respond to potentially dangerous situations, whether they are traveling alone or going about their daily routines. It combines motion-based danger detection, safety confirmation, and emergency alert workflows to provide an additional layer of personal protection.",
+    "overview": [
+      "Designed and developed a women's safety mobile app featuring motion-based danger detection, safety confirmation countdowns, and emergency alert workflows.",
+      "Built the prototype through AI-assisted vibe coding using Google Antigravity, ChatGPT, and other AI development tools. Awarded 1st Runner-Up in the hackathon."
+    ],
+    "highlights": [
+      "React Native and Expo for cross-platform mobile application development and rapid prototyping.",
+      "Expo Notifications for local safety alerts and interactive notification actions.",
+      "Google Antigravity and ChatGPT for AI-assisted coding, implementation guidance, debugging, and rapid feature development."
+    ],
+    "image": "assets/projects/4Safe/4Safe.webp",
+    "video": "https://res.cloudinary.com/eofxccyl/video/upload/v1798302432/4safe.mp4",
+    "tags": [
+      "React Native",
+      "Expo",
+      "TypeScript"
+    ],
+    "youtube": "https://www.youtube.com/watch?v=q4ONnqpvL0U",
+    "repos": [
+      {
+        "label": "4Safe source code",
+        "stack": "ReactNative",
+        "role": "React native mobile app.",
+        "url": "https://github.com/yewontaung/aptyps"
+      }
+    ],
+    "contributors": [
+      {
+        "name": "Thwin Khant Oo",
+        "role": "Developer",
+        "url": "https://github.com/2-lazyyyy"
+      },
+      {
+        "name": "Haythi Min Soe",
+        "role": "Developer",
+        "url": "https://github.com/haythihaythi"
+      }
+    ]
+  },
+  {
+    "id": "atcm-banking-nlu-pipeline",
+    "title": "ATCM Banking NLU Pipeline",
+    "category": "AI / Machine Learning",
+    "year": "2026",
+    "description": "A machine learning project providing an end-to-end pipeline for preparing data, building, training, and evaluating Myanmar banking NLU models, with an interactive Streamlit interface for demonstrating model predictions.",
+    "image": "assets/projects/atcm-p/atcm-p.webp",
+    "images": [
+      "assets/projects/atcm-p/atcm-p.webp",
+      "assets/projects/atcm-p/2.webp",
+      "assets/projects/atcm-p/3.webp",
+      "assets/projects/atcm-p/4.webp"
+    ],
+    "tags": [
+      "Python",
+      "PyTorch",
+      "Transformers",
+      "XLM-RoBERTa",
+      "Streamlit",
+      "NLP"
+    ],
+    "repos": [
+      {
+        "label": "Training Pipeline",
+        "stack": "Python / PyTorch",
+        "role": "End-to-end model development and training pipeline with an interactive Streamlit demonstration.",
+        "url": "https://github.com/yewontaung/atcm-banking-nlu-pipeline"
+      }
+    ],
+    "contributors": [],
+    "overview": [
+      "Built an end-to-end pipeline for preparing datasets, configuring, training, and evaluating Myanmar banking NLU models.",
+      "Developed a Streamlit interface for interactive model testing and prediction demonstration."
+    ],
+    "highlights": [
+      "Python and PyTorch for model development and training workflows.",
+      "Hugging Face Transformers and XLM-RoBERTa for multilingual NLP.",
+      "Streamlit for interactive model demonstration.",
+      "Automated data processing, training, evaluation, and checkpoint management."
+    ]
+  }
+]
