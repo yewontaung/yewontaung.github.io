@@ -502,6 +502,7 @@
     }
 
     wireStageCarousel(galleryEl, gallery.length);
+    bindDynamicStageRatio(galleryEl);
 
     galleryEl?.querySelector('.modal-track')?.addEventListener('load', () => {
       window.Glass?.refresh();
@@ -700,3 +701,36 @@
         </div>`;
     });
 })();
+
+function bindDynamicStageRatio(stage) {
+  const track = stage?.querySelector('.modal-track');
+  const slides = [...stage?.querySelectorAll('.modal-slide') || []];
+  if (!track || !slides.length) return;
+
+  const setRatio = (img) => {
+    if (!img?.naturalWidth || !img?.naturalHeight) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    // Clamp between 3:4 (0.75) and ~2.2:1 so extreme images don't break mobile layout
+    const clamped = Math.min(2.2, Math.max(0.75, ratio));
+    stage.style.setProperty('--stage-ar', clamped.toFixed(4));
+  };
+
+  // Set initial ratio from the first slide
+  if (slides[0].complete) setRatio(slides[0]);
+  else slides[0].addEventListener('load', () => setRatio(slides[0]), { once: true });
+
+  // Update whenever user swipes or clicks arrows/dots to another slide
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const img = entry.target;
+        if (img.complete) setRatio(img);
+        else img.addEventListener('load', () => setRatio(img), { once: true });
+      }
+    },
+    { root: track, threshold: 0.6 }
+  );
+
+  slides.forEach((img) => observer.observe(img));
+}

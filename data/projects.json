@@ -139,5 +139,39 @@
       "Streamlit for interactive model demonstration.",
       "Automated data processing, training, evaluation, and checkpoint management."
     ]
+  },
+  {
+    "id": "react-lab",
+    "title": "React Lab",
+    "category": "Dev Tool",
+    "year": "2026",
+    "description": "A browser-based frontend playground for writing HTML, experimenting with Bootstrap and Tailwind CSS, previewing UI components, and generating reusable React components.",
+    "tags": [
+      "React.js",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "demo": "https://reactlab-mm.netlify.app/",
+    "image": "assets/projects/react-lab/1.webp",
+    "images": [
+      "assets/projects/react-lab/1.webp",
+      "assets/projects/react-lab/2.webp",
+      "assets/projects/react-lab/3.webp"
+    ],
+    "repos": [
+      {
+        "label": "React Lab",
+        "stack": "React.js + Typescript + Tailwind CSS",
+        "url": "https://github.com/yewontaung/react-lab"
+      }
+    ],
+    "highlights": [
+      "Interactive HTML editor powered by Monaco Editor with Emmet support.",
+      "Instant CSS framework switching between Bootstrap and Tailwind CSS.",
+      "Live component preview with draggable UI elements.",
+      "HTML-to-React conversion with function declaration and arrow function styles.",
+      "One-click code formatting and clipboard export for generated components.",
+      "Built with React 19, TypeScript, and Vite for a modern development experience."
+    ]
   }
 ]

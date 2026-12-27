@@ -122,3 +122,15 @@
 
   .edu-gpa-val { font-size: 1.45rem; }
 }
+
+.edu-note {
+  margin-top: .85rem;
+  padding-inline: .25rem;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.edu-note strong {
+  color: var(--accent);
+  font-weight: 700;
+}
