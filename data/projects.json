@@ -174,5 +174,51 @@
       "One-click code formatting and clipboard export for generated components.",
       "Built with React 19, TypeScript, and Vite for a modern development experience."
     ]
+  },
+  {
+    "id": "voting-platform",
+    "title": "Distrubuted P2P Voting Platform",
+    "tags": [
+      "Java",
+      "JavaRMI",
+      "Spring",
+      "JavaFX"
+    ],
+    "category": "Distributed System",
+    "year": "2026",
+    "description": "A peer-to-peer voting platform that allows users to create polls, explore voting options, and cast votes through a distributed system. Designed to provide a structured and interactive voting experience.",
+    "repos": [
+      {
+        "label": "",
+        "stack": "JavaRMI | JavaFX",
+        "role": "GUI Desktop P2P Voting System with JavaRMI and JavaFX.",
+        "url": "https://github.com/yewontaung/voting-platform"
+      }
+    ],
+    "contributors": [
+      {
+        "name": "Htet Nadi",
+        "role": "Developer",
+        "url": "https://github.com/HtetNadi3"
+      }
+    ],
+    "images": [
+      "assets/projects/voting-platform/1.webp",
+      "assets/projects/voting-platform/2.webp",
+      "assets/projects/voting-platform/3.webp",
+      "assets/projects/voting-platform/4.webp"
+    ],
+    "overview": [
+      "Developed a peer-to-peer voting platform to create polls, share voting options, and collect votes through a distributed system.",
+      "Implemented poll creation, vote tracking, and expiration management for an organized voting experience."
+    ],
+    "highlights": [
+      "Peer-to-peer voting architecture",
+      "Poll creation and management",
+      "Multiple voting options",
+      "Vote tracking with timestamps",
+      "IP-based voter identification",
+      "Poll expiration management"
+    ]
   }
 ]
