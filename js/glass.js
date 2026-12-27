@@ -10,8 +10,15 @@
     bezel: 32,       // width of the curved refracting edge, px
     spectrum: 0.15,  // colour fringing, 0–1 (0 = cheapest)
     blur: 0.5,       // px
-    tint: '#ffffff',
-    opacity: 0.2,    // tint opacity, 0–1
+    tint: null,      // null = follows the theme (CSS vars --lg-tint / --lg-op)
+    opacity: 0,      // tint opacity, 0–1 (0 = no tint). null = let CSS vars decide
+    saturate: 1.25,  // backdrop saturation behind the glass, 1 = off
+    brightness: null, // dims the backdrop keeping its hue (<1 darker). null = theme decides
+    edge: 0.6,       // rim lit by the backdrop itself, 0–1 (0 = off)
+    edgeWidth: 2,    // px, width of that rim
+    edgeSat: 1.8,    // how vivid the rim colours are, 1 = as is
+    edgeGain: 1.8,   // rim brightness multiplier (multiplies the backdrop, so no grey lift)
+    ink: 0.15,       // fixed white/black hairline, 0–1 (0 = none)
     adaptive: true,  // switch text/icons black or white to match what's underneath
     shape: 'pill',   // pill | circle | squircle | rounded | square | custom
     radius: null,    // px; overrides the shape's corner radius
@@ -37,14 +44,14 @@
 
   const style = document.createElement('style');
   style.textContent = `:where(.lg){position:relative}
-.lg{background-color:color-mix(in srgb,var(--lg-tint) var(--lg-op),transparent)!important;
+.lg{background-color:color-mix(in srgb,var(--lg-tint,#fff) var(--lg-op,0%),transparent)!important;
 box-shadow:
- inset 0 calc(var(--lg-rim) + var(--lg-trim,0px)) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/.95),
- inset 0 calc((var(--lg-rim) + var(--lg-trim,0px)) * -1) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/.85),
- inset var(--lg-rim) 0 .5px rgb(0 0 0/.55),
- inset calc(var(--lg-rim) * -1) 0 .5px rgb(0 0 0/.55),
- inset 0 calc(var(--lg-rim) * 5) calc(var(--lg-rim) * 10) rgb(255 255 255/.18),
- inset 0 calc(var(--lg-rim) * -5) calc(var(--lg-rim) * 10) rgb(255 255 255/.14),
+ inset 0 calc(var(--lg-rim) + var(--lg-trim,0px)) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.95 * var(--lg-line,.25))),
+ inset 0 calc((var(--lg-rim) + var(--lg-trim,0px)) * -1) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.85 * var(--lg-line,.25))),
+ inset var(--lg-rim) 0 .5px rgb(0 0 0/calc(.55 * var(--lg-line,.25))),
+ inset calc(var(--lg-rim) * -1) 0 .5px rgb(0 0 0/calc(.55 * var(--lg-line,.25))),
+ inset 0 calc(var(--lg-rim) * 5) calc(var(--lg-rim) * 10) rgb(255 255 255/calc(.72 * var(--lg-glow,1) * var(--lg-line,.25))),
+ inset 0 calc(var(--lg-rim) * -5) calc(var(--lg-rim) * 10) rgb(255 255 255/calc(.56 * var(--lg-glow,1) * var(--lg-line,.25))),
  var(--lg-shadow,0 4px 14px rgb(0 0 0/.12))!important}`;
   style.textContent += `
 .lg[data-glass-over]{transition:color .2s}
@@ -55,10 +62,14 @@ box-shadow:
 .lg[data-glass-over=dark] img[data-glass-icon]{filter:brightness(0) invert(1)}`;
   // dark mode: the black sides vanish, so stop the white wrapping so far round.
   // bigger --lg-trim = shorter white arcs (0px = same as light mode)
-  const trim = '--lg-trim:1px';
+  const trim = '--lg-trim:1px;--lg-tint:#fff;--lg-op:0%;--lg-bright:.9;--lg-glow:.3;--lg-shadow:0 4px 14px rgb(0 0 0/.3)';
   style.textContent += `
 [data-theme=dark],.dark{${trim}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light],.light){${trim}}}`;
+  // Look follows what is actually BEHIND the glass (adaptive tone), not the site's theme switch.
+  style.textContent += `
+.lg[data-glass-over=dark]{--lg-op:0%;--lg-bright:.9;--lg-glow:.3;--lg-trim:1px;--lg-shadow:0 4px 14px rgb(0 0 0/.3)}
+.lg[data-glass-over=light]{--lg-op:0%;--lg-bright:.97;--lg-glow:1;--lg-trim:0px;--lg-shadow:0 4px 14px rgb(0 0 0/.12)}`;
   document.head.append(style);
 
   // ---- adaptive tone ----
@@ -111,6 +122,13 @@ box-shadow:
     }
   }
 
+  function gradientLuma(bg) {   // average brightness of a CSS gradient's colour stops
+    if (!bg || !bg.includes('gradient')) return null;
+    const stops = bg.match(/rgba?\([^)]*\)|hsla?\([^)]*\)|#[0-9a-f]{3,8}\b/gi);
+    const ls = (stops || []).map(parse).filter(c => c.alpha > 0.5);
+    return ls.length ? ls.reduce((a, c) => a + c.luma, 0) / ls.length : null;
+  }
+
   function lumaAt(node, x, y) {
     let below = false;
     for (const e of document.elementsFromPoint(x, y)) {
@@ -121,7 +139,10 @@ box-shadow:
         const l = imageLuma(e, x, y);
         if (l !== null) return l;
       }
-      const c = parse(getComputedStyle(e).backgroundColor);
+      const cs = getComputedStyle(e);
+      const gl = gradientLuma(cs.backgroundImage);
+      if (gl !== null) return gl;
+      const c = parse(cs.backgroundColor);
       if (c.alpha > 0.5) return c.luma;
     }
     return below ? 1 : null;
@@ -165,7 +186,7 @@ box-shadow:
   };
 
   // Displacement map: one quadrant is calculated, then mirrored to the other three.
-  function makeMap(w, h, r, n, bezel, depth) {
+  function makeMap(w, h, r, n, bezel, depth, edge, ew) {
     const res = Math.min(1, Math.sqrt(180000 / (w * h)));
     const cw = Math.max(2, Math.round(w * res)), ch = Math.max(2, Math.round(h * res));
     const canvas = document.createElement('canvas');
@@ -173,6 +194,16 @@ box-shadow:
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(cw, ch), d = img.data;
     const b = Math.max(1, Math.min(bezel, w / 2, h / 2));
+    // Rim mask: R = lit (specular) weight, G = shade weight. The filter paints the
+    // backdrop's own colours through it, so the rim picks up the nearby background.
+    const rimOn = edge > 0 && ew > 0;
+    let rimCanvas, rimCtx, rimImg, rd;
+    if (rimOn) {
+      rimCanvas = document.createElement('canvas');
+      rimCanvas.width = cw; rimCanvas.height = ch;
+      rimCtx = rimCanvas.getContext('2d');
+      rimImg = rimCtx.createImageData(cw, ch); rd = rimImg.data;
+    }
 
     // Snell's law (n = 1.5) over a convex squircle edge profile.
     const lut = new Float32Array(128);
@@ -203,20 +234,30 @@ box-shadow:
         const m = dist >= 0 && dist < b ? lut[(dist / b * 128) | 0] / max : 0;
         // Top-left quadrant: outward normal is (-nx,-ny), so inward is (+nx,+ny).
         const dx = nx * m * 127, dy = ny * m * 127;
+        const ring = rimOn && dist >= 0 && dist < ew ? edge * Math.pow(1 - dist / ew, 1.5) : 0;
         for (const [X, Y, sx, sy] of [[x, y, 1, 1], [cw - 1 - x, y, -1, 1],
                                       [x, ch - 1 - y, 1, -1], [cw - 1 - x, ch - 1 - y, -1, -1]]) {
           const i = (Y * cw + X) * 4;
           d[i] = 128 + sx * dx; d[i + 1] = 128 + sy * dy; d[i + 2] = 128; d[i + 3] = 255;
+          if (rimOn) {
+            // light from the top-left: lit where the edge faces it or the opposite way
+            const a = Math.abs((sx * nx + sy * ny) * 0.7071);
+            rd[i] = 255 * ring * Math.max(0, (a - 0.4) / 0.6);
+            rd[i + 1] = 255 * ring * 0.7 * Math.max(0, (0.55 - a) / 0.55);
+            rd[i + 2] = 0; rd[i + 3] = 255;
+          }
         }
       }
     }
     ctx.putImageData(img, 0, 0);
-    return { url: canvas.toDataURL(), scale: max * 2 };
+    let rimUrl = null;
+    if (rimOn) { rimCtx.putImageData(rimImg, 0, 0); rimUrl = rimCanvas.toDataURL(); }
+    return { url: canvas.toDataURL(), rimUrl, scale: max * 2 };
   }
 
   // Recently used maps are kept, so returning to a size costs no calculation.
   const maps = new Map(), MAP_LIMIT = 32;
-  function cachedMap(...args) {          // w, h, r, n, bezel, depth
+  function cachedMap(...args) {          // w, h, r, n, bezel, depth, edge, edgeWidth
     const key = args.join();
     const map = maps.get(key) || makeMap(...args);
     maps.delete(key);                    // re-insert: newest goes last
@@ -234,7 +275,7 @@ box-shadow:
       svg.style.position = 'absolute';
     }
     const id = 'lg-' + ++uid;
-    const map = cachedMap(w, h, r, 2 ** o.corner, o.bezel, o.depth);
+    const map = cachedMap(w, h, r, 2 ** o.corner, o.bezel, o.depth, o.edge, o.edgeWidth);
     const node = el('filter', { id, x: 0, y: 0, width: w, height: h,
       filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, svg);
     el('feImage', { href: map.url, x: 0, y: 0, width: w, height: h,
@@ -251,8 +292,22 @@ box-shadow:
       });
       const add = { operator: 'arithmetic', k2: 1, k3: 1 };
       el('feComposite', { ...add, in: 'c0', in2: 'c1', result: 'rg' }, node);
-      el('feComposite', { ...add, in: 'rg', in2: 'c2' }, node);
-    } else bend(map.scale);
+      el('feComposite', { ...add, in: 'rg', in2: 'c2', result: 'bent' }, node);
+    } else bend(map.scale, 'bent');
+    if (map.rimUrl) {   // rim = the bent backdrop, brightened/deepened and made vivid
+      el('feImage', { href: map.rimUrl, x: 0, y: 0, width: w, height: h,
+        preserveAspectRatio: 'none', result: 'rimMask' }, node);
+      el('feColorMatrix', { in: 'rimMask', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0', result: 'litA' }, node);
+      el('feColorMatrix', { in: 'rimMask', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 1 0 0 0', result: 'shadeA' }, node);
+      el('feColorMatrix', { in: 'bent', type: 'saturate', values: o.edgeSat, result: 'vivid' }, node);
+      const g = o.edgeGain;
+      el('feColorMatrix', { in: 'vivid', values: `${g} 0 0 0 0  0 ${g} 0 0 0  0 0 ${g} 0 0  0 0 0 1 0`, result: 'bright' }, node);
+      el('feColorMatrix', { in: 'vivid', values: '.7 0 0 0 0  0 .7 0 0 0  0 0 .7 0 0  0 0 0 1 0', result: 'deep' }, node);
+      el('feComposite', { in: 'bright', in2: 'litA', operator: 'in', result: 'lit' }, node);
+      el('feComposite', { in: 'deep', in2: 'shadeA', operator: 'in', result: 'shade' }, node);
+      const merge = el('feMerge', {}, node);
+      ['bent', 'shade', 'lit'].forEach(n => el('feMergeNode', { in: n }, merge));
+    }
     f = { id, node, users: 1 };
     cache.set(key, f);
     return f;
@@ -281,8 +336,12 @@ box-shadow:
     if (!o.adaptive) delete node.dataset.glassOver;
     checkTones();
     s.setProperty('--lg-rim', o.rim + 'px');
-    s.setProperty('--lg-tint', o.tint);
-    s.setProperty('--lg-op', o.opacity * 100 + '%');
+    const put = (p, v) => v == null ? s.removeProperty(p) : s.setProperty(p, v);
+    put('--lg-tint', o.tint);                                   // null = theme decides (CSS)
+    put('--lg-op', o.opacity == null ? null : o.opacity * 100 + '%');
+    s.setProperty('--lg-line', o.ink);   // hairline strength (--lg-ink stays the text colour)
+    s.setProperty('--lg-sat', o.saturate);
+    put('--lg-bright', o.brightness);   // null = theme decides (CSS)
     const shape = shapes[o.shape] || shapes.pill;
     o.corner = o.corner ?? shape.corner;
     if (hasCorner) s.setProperty('corner-shape', `superellipse(${o.corner})`);
@@ -296,7 +355,7 @@ box-shadow:
       : typeof shape.radius === 'function' ? shape.radius(w, h) : shape.radius;
     if (radius !== null) s.borderRadius = radius;
     if (!refracts) {
-      const v = `blur(${Math.max(o.blur, 6)}px) saturate(1.4)`;
+      const v = `blur(${Math.max(o.blur, 6)}px) saturate(${Math.max(o.saturate, 1.2)}) brightness(var(--lg-bright,1))`;
       s.backdropFilter = s.webkitBackdropFilter = v;
       return;
     }
@@ -304,10 +363,11 @@ box-shadow:
     let r = parseFloat(raw) || 0;
     if (raw.includes('%')) r = r / 100 * Math.min(w, h);
     r = Math.min(r, w / 2, h / 2);
-    const key = [w, h, r, o.corner, o.bezel, o.depth, o.blur, o.spectrum].join();
-    if (key === item.key) return;   // tint and rim changes cost nothing
+    const key = [w, h, r, o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain].join();
+    const sat = ' saturate(var(--lg-sat,1)) brightness(var(--lg-bright,1))';   // vars: theme changes apply live
+    if (key === item.key) { s.backdropFilter = `url(#${item.fid})${sat}`; return; }   // tint, ink, saturate cost nothing
 
-    const optics = [o.corner, o.bezel, o.depth, o.blur, o.spectrum].join();
+    const optics = [o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain].join();
     const size = w + 'x' + h, now = performance.now();
     const animating = item.optics === optics && item.size !== size && now - item.sized < 100;
     if (item.size !== size) item.sized = now;
@@ -327,7 +387,8 @@ box-shadow:
     const f = getFilter(key, w, h, r, o);
     if (item.key) release(item.key);
     item.key = key;
-    s.backdropFilter = `url(#${f.id})`;
+    item.fid = f.id;
+    s.backdropFilter = `url(#${f.id})${sat}`;
   }
 
   // Batch all work into one animation frame.
@@ -375,7 +436,7 @@ box-shadow:
 
   const refresh = () => { items.forEach((_, node) => queue(node)); checkTones(); };
   window.Glass = {
-    apply, refresh, defaults, refracts,
+    apply, refresh, defaults, refracts, version: 'tintless-3',
     set(next) { Object.assign(defaults, next); refresh(); }
   };
 
