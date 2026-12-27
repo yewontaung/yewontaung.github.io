@@ -7,6 +7,8 @@
     linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68Z"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z"/></svg>',
     telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.5 2.9 11.7c-.8.3-.8 1.1-.1 1.4l4.7 1.5 1.8 5.6c.2.6.9.8 1.4.3l2.6-2.5 5 3.7c.6.4 1.4.1 1.6-.6l2.8-15.1c.2-.9-.5-1.5-1.2-1.2ZM9.4 14.3l8.3-5.2-6.6 6.4-.3 3.2-1.4-4.4Z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2Z"/></svg>',
   };
 
   fetch("data/profile.json")
@@ -55,18 +57,28 @@
         });
       });
 
-      // Socials: icon-only in Hero, clean labelled pills in Footer (no raw URLs)
+      // Socials: focused 4-icon row in Hero (no Facebook/Phone), full labelled pills in Footer
       document.querySelectorAll("[data-socials]").forEach((ul) => {
         ul.replaceChildren();
         const inFooter = Boolean(ul.closest(".footer"));
-        (p.socials || []).forEach((s) => {
-          if (!/^https?:\/\//i.test(s.url)) return;
+        const entries = (p.socials || []).filter(
+          (s) => /^https?:\/\//i.test(s.url) && (inFooter || !/^facebook$/i.test(s.name))
+        );
+
+        if (!inFooter && p.email) {
+          entries.push({ name: "Email", url: `mailto:${p.email}`, title: p.email, direct: true });
+        }
+
+        entries.forEach((s) => {
           const li = document.createElement("li");
           const a = document.createElement("a");
           a.href = s.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.setAttribute("aria-label", s.name);
+          if (!s.direct) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+          a.setAttribute("aria-label", s.title ? `${s.name}: ${s.title}` : s.name);
+          if (s.title) a.title = s.title;
           const svg = ICONS[s.name.toLowerCase()] || "";
           if (inFooter) {
             a.className = "social-link";

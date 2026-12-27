@@ -35,13 +35,13 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: rgb(245 245 243 / .62);
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
 :root[data-theme="dark"] .lb-backdrop {
-  background: rgb(8 14 18 / .66);
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
 }
 
 .lb-shell {

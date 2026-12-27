@@ -67,7 +67,7 @@
   }
   syncButtonUI();
 
-  const SPRITE_SIZE = 44;
+  const SPRITE_SIZE = 32;
   let width = 0;
   let height = 0;
   let sprites = [];
@@ -78,8 +78,8 @@
   function getThemeColor() {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     return isDark
-      ? { stroke: "rgba(225, 245, 244, 0.85)", glow: "rgba(88, 199, 184, 0.25)" }
-      : { stroke: "rgba(75, 92, 138, 0.55)", glow: "rgba(47, 69, 197, 0.12)" };
+      ? { stroke: "rgba(238, 244, 250, 0.65)", glow: "rgba(56, 189, 248, 0.16)" }
+      : { stroke: "rgba(88, 103, 122, 0.48)", glow: "rgba(2, 119, 189, 0.10)" };
   }
 
   function buildSprites() {
@@ -95,7 +95,7 @@
       c.scale(scale, scale);
 
       const mid = SPRITE_SIZE / 2;
-      const r = mid - 5;
+      const r = mid - 4;
 
       c.translate(mid, mid);
       c.strokeStyle = stroke;
@@ -103,20 +103,20 @@
       c.lineCap = "round";
       c.lineJoin = "round";
       c.shadowColor = glow;
-      c.shadowBlur = 2;
+      c.shadowBlur = 1.5;
 
       for (let i = 0; i < 6; i++) {
         c.save();
         c.rotate((i * Math.PI) / 3);
-        c.lineWidth = variant === 2 ? 1.2 : 1.4;
+        c.lineWidth = variant === 2 ? 1.05 : 1.2;
         c.beginPath();
         c.moveTo(0, 0);
         c.lineTo(0, -r);
         c.stroke();
 
         if (variant === 0) {
-          c.lineWidth = 1.15;
-          for (const [pos, len] of [[0.45, 4.8], [0.74, 3.5]]) {
+          c.lineWidth = 1;
+          for (const [pos, len] of [[0.45, 3.5], [0.74, 2.5]]) {
             const y = -r * pos;
             c.beginPath();
             c.moveTo(-len * 0.75, y - len * 0.65);
@@ -127,16 +127,16 @@
         } else if (variant === 1) {
           const y1 = -r * 0.42;
           c.beginPath();
-          c.moveTo(-3.2, y1 + 1.4);
+          c.moveTo(-2.4, y1 + 1.1);
           c.lineTo(0, y1);
-          c.lineTo(3.2, y1 + 1.4);
+          c.lineTo(2.4, y1 + 1.1);
           c.stroke();
           c.beginPath();
-          c.arc(0, -r * 0.8, 1.25, 0, Math.PI * 2);
+          c.arc(0, -r * 0.8, 1, 0, Math.PI * 2);
           c.fill();
         } else if (variant === 2) {
-          c.lineWidth = 1.05;
-          for (const [pos, len] of [[0.34, 3.8], [0.58, 4.2], [0.8, 2.5]]) {
+          c.lineWidth = 0.95;
+          for (const [pos, len] of [[0.34, 2.8], [0.58, 3.1], [0.8, 1.9]]) {
             const y = -r * pos;
             c.beginPath();
             c.moveTo(-len * 0.8, y - len * 0.55);
@@ -147,34 +147,49 @@
         } else {
           const y = -r * 0.62;
           c.beginPath();
-          c.moveTo(-3.6, y - 2.8);
+          c.moveTo(-2.7, y - 2.1);
           c.lineTo(0, y);
-          c.lineTo(3.6, y - 2.8);
+          c.lineTo(2.7, y - 2.1);
           c.stroke();
         }
         c.restore();
       }
 
       c.beginPath();
-      c.arc(0, 0, 1.3, 0, Math.PI * 2);
+      c.arc(0, 0, 1, 0, Math.PI * 2);
       c.fill();
       return off;
     });
   }
 
-  function createFlake(randomY = false) {
+  function lifeFade(p) {
+    if (p < 0.25) {
+      const t = p / 0.25;
+      return t * t * (3 - 2 * t);
+    }
+    if (p > 0.68) {
+      const t = (1 - p) / 0.32;
+      return t * t * (3 - 2 * t);
+    }
+    return 1;
+  }
+
+  function createFlake(staggerAge = false) {
     const depth = 0.45 + Math.random() * 0.75;
+    const maxLife = 3.6 + Math.random() * 2.8;
     return {
       x: Math.random() * width,
-      y: randomY ? Math.random() * height : -24 - Math.random() * 40,
-      size: 10 + depth * 11,
-      speedY: 20 + depth * 30,
-      swayAmp: 9 + Math.random() * 16,
-      swayFreq: 0.6 + Math.random() * 0.8,
+      y: Math.random() * (height * 0.84),
+      size: 6.5 + depth * 6.5,
+      speedY: 16 + depth * 22,
+      swayAmp: 7 + Math.random() * 12,
+      swayFreq: 0.55 + Math.random() * 0.75,
       phase: Math.random() * Math.PI * 2,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.8,
-      alpha: 0.35 + depth * 0.45,
+      spin: (Math.random() - 0.5) * 0.75,
+      alpha: 0.24 + depth * 0.34,
+      age: staggerAge ? Math.random() * maxLife : 0,
+      maxLife,
       variant: Math.floor(Math.random() * 4),
     };
   }
@@ -187,7 +202,7 @@
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const targetCount = Math.max(20, Math.min(48, Math.round(width / 32)));
+    const targetCount = Math.max(18, Math.min(44, Math.round(width / 34)));
     while (flakes.length < targetCount) flakes.push(createFlake(true));
     if (flakes.length > targetCount) flakes.length = targetCount;
   }
@@ -202,21 +217,25 @@
 
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
+      f.age += dt;
       f.y += f.speedY * dt;
       f.angle += f.spin * dt;
-      const x = f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
 
-      if (f.y > height + f.size) {
+      if (f.age >= f.maxLife || f.y > height + f.size) {
         flakes[i] = createFlake(false);
         continue;
       }
 
+      const fade = lifeFade(f.age / f.maxLife);
+      const drawSize = f.size * (0.82 + 0.18 * fade);
+      const half = drawSize / 2;
+      const x = f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
+
       ctx.save();
-      ctx.globalAlpha = f.alpha;
+      ctx.globalAlpha = f.alpha * fade;
       ctx.translate(x, f.y);
       ctx.rotate(f.angle);
-      const half = f.size / 2;
-      ctx.drawImage(sprites[f.variant], -half, -half, f.size, f.size);
+      ctx.drawImage(sprites[f.variant], -half, -half, drawSize, drawSize);
       ctx.restore();
     }
 

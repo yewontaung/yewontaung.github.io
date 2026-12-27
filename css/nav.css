@@ -92,7 +92,11 @@
 }
 
 .nav-links a:hover { color: var(--text); }
-.nav-links a.active { color: var(--on-accent); }
+
+.nav-links a.active {
+  color: color-mix(in srgb, var(--accent) 75%, var(--text));
+  font-weight: 700;
+}
 
 .nav-icon {
   display: none;
@@ -115,7 +119,7 @@
   width: 0;
   border-radius: 999px;
   corner-shape: superellipse(1.15);
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
   opacity: 0;
   transition: translate .35s cubic-bezier(.3, 1.35, .5, 1), width .35s cubic-bezier(.3, 1.35, .5, 1), opacity .2s;
 }
@@ -165,12 +169,12 @@
   .nav-links a .nav-icon { display: block; width: 16px; height: 16px; }
   .nav-links a .nav-label { display: none; }
 
-  .nav-links a.active { padding: 0 .7rem; font-size: .78rem; font-weight: 600; }
+  .nav-links a.active { padding: 0 .7rem; font-size: .78rem; font-weight: 700; }
   .nav-links a.active .nav-icon { display: none; }
   .nav-links a.active .nav-label { display: inline; }
 }
 
-/* Keep active nav tab readable over the colored .nav-indicator pill */
+/* Keep active nav tab strong and readable over the soft .nav-indicator */
 .nav-pill[data-glass-over] .nav-links a.active {
-  color: var(--on-accent) !important;
+  color: color-mix(in srgb, var(--accent) 75%, var(--text)) !important;
 }

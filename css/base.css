@@ -1,35 +1,39 @@
-/* Minimal architectural design tokens & GPU-locked dot grid */
 :root {
-  --bg: #fafaf9;
+  --bg: #fbf8f6;
   --surface: #ffffff;
-  --surface-soft: #f2f1ed;
-  --text: #141413;
-  --muted: #62615c;
-  --line: rgb(20 20 19 / .10);
-  --line-strong: rgb(20 20 19 / .18);
-  --accent: #2f45c5;
-  --accent-soft: rgb(47 69 197 / .09);
+  --surface-soft: #f3ece9;
+  --text: #1f1918;
+  --muted: #6e625f;
+  --line: rgb(31 25 24 / .10);
+  --line-strong: rgb(31 25 24 / .18);
+  --accent: #c94c4c;
+  --accent-soft: rgb(201 76 76 / .10);
+  --accent-gradient: linear-gradient(135deg, #ff6b4a, #e85d5d, #c94c4c);
   --on-accent: #ffffff;
-  --shadow-sm: 0 1px 2px rgb(20 20 19 / .04);
-  --shadow-md: 0 12px 28px -12px rgb(20 20 19 / .12);
+  --glow-1: rgb(255 107 74 / .09);
+  --glow-2: rgb(201 76 76 / .07);
+  --shadow-sm: 0 1px 2px rgb(31 25 24 / .05);
+  --shadow-md: 0 12px 28px -12px rgb(31 25 24 / .14);
   --radius: 14px;
   color-scheme: light;
 }
 
-/* Deep Slate-Teal dark theme (rich blue-green depth, not pure black or neon AI blue) */
 :root[data-theme="dark"] {
-  --bg: #0b1316;
-  --surface: #121d21;
-  --surface-soft: #18272c;
-  --text: #edf3f4;
-  --muted: #93a7ad;
-  --line: rgb(224 240 242 / .10);
-  --line-strong: rgb(224 240 242 / .20);
-  --accent: #58c7b8;
-  --accent-soft: rgb(88 199 184 / .14);
-  --on-accent: #051614;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / .35);
-  --shadow-md: 0 20px 44px -14px rgb(0 0 0 / .72);
+  --bg: #110d0d;
+  --surface: #1b1615;
+  --surface-soft: #27201e;
+  --text: #f7f2f0;
+  --muted: #a69996;
+  --line: rgb(247 242 240 / .10);
+  --line-strong: rgb(247 242 240 / .19);
+  --accent: #f87171;
+  --accent-soft: rgb(248 113 113 / .14);
+  --accent-gradient: linear-gradient(135deg, #ff8066, #ef5350, #d65a4a);
+  --on-accent: #160c0c;
+  --glow-1: rgb(248 113 113 / .13);
+  --glow-2: rgb(231 111 81 / .10);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .42);
+  --shadow-md: 0 20px 44px -14px rgb(0 0 0 / .78);
   color-scheme: dark;
 }
 
@@ -66,9 +70,11 @@ body {
   will-change: transform;
   background-image:
     radial-gradient(ellipse 88% 70% at 50% 20%, transparent 35%, var(--bg) 100%),
+    radial-gradient(ellipse 75% 48% at 50% -8%, var(--glow-1), transparent 72%),
+    radial-gradient(ellipse 55% 42% at 85% 12%, var(--glow-2), transparent 70%),
     radial-gradient(var(--line) 1.15px, transparent 1.15px);
-  background-size: 100% 100%, 28px 28px;
-  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
 }
 
 h1, h2, h3 {

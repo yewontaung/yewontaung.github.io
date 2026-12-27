@@ -18,8 +18,8 @@
     const dark = document.documentElement.dataset.theme === 'dark';
     Glass.set(
       dark
-        ? { tint: '#10252a', opacity: 0.42, rim: 0.22 }
-        : { tint: '#ffffff', opacity: 0.20, rim: 0.40 }
+        ? { tint: null, opacity: 0 }
+        : { tint: '#ffffff', opacity: 0.20 }
     );
   };
 
