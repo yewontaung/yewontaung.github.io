@@ -285,40 +285,6 @@
     });
   };
 
-  const wireStageCarousel = (stage, count) => {
-    if (!stage || count <= 1) return;
-    const track = stage.querySelector('.modal-track');
-    const dots = [...stage.querySelectorAll('.stage-dot')];
-    let index = 0;
-    let raf = 0;
-
-    const setDot = (next) => {
-      if (next === index || next < 0 || next >= count) return;
-      dots[index]?.classList.remove('is-active');
-      dots[next]?.classList.add('is-active');
-      index = next;
-    };
-
-    const goTo = (next) => {
-      const target = (next + count) % count;
-      setDot(target);
-      track.scrollTo({ left: track.clientWidth * target, behavior: 'smooth' });
-    };
-
-    stage.querySelector('[data-step="-1"]')?.addEventListener('click', () => goTo(index - 1));
-    stage.querySelector('[data-step="1"]')?.addEventListener('click', () => goTo(index + 1));
-    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
-
-    track.addEventListener('scroll', () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        if (!track.clientWidth) return;
-        setDot(Math.round(track.scrollLeft / track.clientWidth));
-      });
-    }, { passive: true });
-  };
-
   const renderContributors = (contributors) => {
     if (!Array.isArray(contributors) || !contributors.length) return '';
 
@@ -380,29 +346,30 @@
         <button type="button" class="stage-tab" role="tab" aria-selected="false" data-media-tab="gallery">Screenshots (${gallery.length})</button>
       </div>` : '';
 
+    const visibleCount = Math.min(gallery.length, 5);
+    const extraCount = gallery.length - visibleCount;
+
+    const galleryStageHtml = hasGallery ? `
+      <div class="modal-stage post-stage fb-stage${gallery.length === 1 ? ' fb-stage--single' : ''}${hasVideo ? ' is-tab-hidden' : ''}" id="detail-stage" data-gallery data-gallery-title="${esc(project.title)}">
+        <div class="modal-track fb-grid fb-grid--${visibleCount}" aria-label="${esc(project.title)} screenshots">
+          ${gallery.slice(0, visibleCount).map((src, i) => {
+            const isLastMore = extraCount > 0 && i === visibleCount - 1;
+            return `
+              <div class="fb-tile${isLastMore ? ' fb-tile--more' : ''}">
+                <img class="modal-slide" src="${esc(src)}" alt="${esc(project.title)} screenshot ${i + 1}" decoding="async">
+                ${isLastMore ? `<span class="fb-more" aria-label="${extraCount} more screenshots">+${extraCount}</span>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+        ${extraCount > 0 ? gallery.slice(visibleCount).map((src, i) => `
+          <img class="modal-slide fb-hidden-img" src="${esc(src)}" alt="${esc(project.title)} screenshot ${visibleCount + i + 1}" loading="lazy" decoding="async">
+        `).join('') : ''}
+      </div>` : '';
+
     const stageStackHtml = (hasVideo || hasGallery) ? `
       <div class="post-media-stack">
         ${hasVideo ? `<div id="video-stage"></div>` : ''}
-        ${hasGallery ? `
-          <div class="modal-stage post-stage${hasVideo ? ' is-tab-hidden' : ''}" id="detail-stage" data-gallery data-gallery-title="${esc(project.title)}">
-            <div class="modal-track" tabindex="0" aria-label="${esc(project.title)} screenshots">
-              ${gallery.map((src, i) => `
-                <img class="modal-slide" src="${esc(src)}" alt="${esc(project.title)} screenshot ${i + 1}">
-              `).join('')}
-            </div>
-            ${gallery.length > 1 ? `
-              <button type="button" class="stage-nav stage-nav--prev" data-glass data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-step="-1" aria-label="Previous image">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-              </button>
-              <button type="button" class="stage-nav stage-nav--next" data-glass data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-step="1" aria-label="Next image">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-              </button>
-              <div class="stage-dots">
-                ${gallery.map((_, i) => `
-                  <button type="button" class="stage-dot${i === 0 ? ' is-active' : ''}" aria-label="Slide ${i + 1}"></button>
-                `).join('')}
-              </div>` : ''}
-          </div>` : ''}
+        ${galleryStageHtml}
       </div>` : '';
 
     const overviewHtml = (project.overview || []).map((p) => `<p>${esc(p)}</p>`).join('');
@@ -501,12 +468,6 @@
       window.mountGlassVideo?.(videoEl, project.video, gallery[0] || '', project.title);
     }
 
-    wireStageCarousel(galleryEl, gallery.length);
-    bindDynamicStageRatio(galleryEl);
-
-    galleryEl?.querySelector('.modal-track')?.addEventListener('load', () => {
-      window.Glass?.refresh();
-    }, true);
     window.Glass?.refresh();
 
     if (hasVideo && hasGallery) {
@@ -527,24 +488,6 @@
           galleryEl.classList.toggle('is-tab-hidden', mode !== 'gallery');
           if (mode === 'gallery') window.Glass?.refresh();
         }
-      });
-    }
-
-    if (hasVideo && hasGallery) {
-      root.querySelector('.post-stage-tabs')?.addEventListener('click', (e) => {
-        const tab = e.target.closest('[data-media-tab]');
-        if (!tab) return;
-        const mode = tab.dataset.mediaTab;
-        root.querySelectorAll('.stage-tab').forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', String(active));
-        });
-        if (videoEl) {
-          videoEl.classList.toggle('is-tab-hidden', mode !== 'video');
-          if (mode !== 'video') videoEl.querySelector('video')?.pause();
-        }
-        if (galleryEl) galleryEl.classList.toggle('is-tab-hidden', mode !== 'gallery');
       });
     }
   };
@@ -701,36 +644,3 @@
         </div>`;
     });
 })();
-
-function bindDynamicStageRatio(stage) {
-  const track = stage?.querySelector('.modal-track');
-  const slides = [...stage?.querySelectorAll('.modal-slide') || []];
-  if (!track || !slides.length) return;
-
-  const setRatio = (img) => {
-    if (!img?.naturalWidth || !img?.naturalHeight) return;
-    const ratio = img.naturalWidth / img.naturalHeight;
-    // Clamp between 3:4 (0.75) and ~2.2:1 so extreme images don't break mobile layout
-    const clamped = Math.min(2.2, Math.max(0.75, ratio));
-    stage.style.setProperty('--stage-ar', clamped.toFixed(4));
-  };
-
-  // Set initial ratio from the first slide
-  if (slides[0].complete) setRatio(slides[0]);
-  else slides[0].addEventListener('load', () => setRatio(slides[0]), { once: true });
-
-  // Update whenever user swipes or clicks arrows/dots to another slide
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const img = entry.target;
-        if (img.complete) setRatio(img);
-        else img.addEventListener('load', () => setRatio(img), { once: true });
-      }
-    },
-    { root: track, threshold: 0.6 }
-  );
-
-  slides.forEach((img) => observer.observe(img));
-}

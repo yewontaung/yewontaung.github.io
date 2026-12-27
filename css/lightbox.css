@@ -20,6 +20,17 @@
   background: transparent;
 }
 
+.lb-dialog [hidden] {
+  display: none !important;
+}
+
+.lb-dialog:focus,
+.lb-dialog:focus-visible,
+.lb-track:focus,
+.lb-track:focus-visible {
+  outline: none;
+}
+
 .lb-backdrop {
   position: absolute;
   inset: 0;
@@ -179,7 +190,10 @@
   outline: none;
 }
 
-.lb-glass-btn:hover { transform: scale(1.06); }
+@media (hover: hover) {
+  .lb-glass-btn:hover { transform: scale(1.06); }
+}
+
 .lb-glass-btn:active { transform: scale(.94); }
 
 .lb-glass-btn svg {
@@ -303,9 +317,13 @@
     height: 40px;
   }
 
-  .lb-nav {
-    display: none;
+  .lb-glass-btn svg {
+    width: 17px;
+    height: 17px;
   }
+
+  .lb-nav--prev { left: max(10px, env(safe-area-inset-left)); }
+  .lb-nav--next { right: max(10px, env(safe-area-inset-right)); }
 
   .lb-thumb {
     width: 48px;

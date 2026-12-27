@@ -8,8 +8,10 @@
   let wheelLock = 0;
   let lastTap = 0;
   let lastPointerType = 'mouse';
-  let blockClick = false;
+  let suppressClickUntil = 0;
+  let blockGhostClickUntil = 0;
   let blockSwipeUntilRelease = false;
+  let tapCandidate = null;
 
   const pointers = new Map();
   let pinch = null;
@@ -22,6 +24,13 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+
+  document.addEventListener('click', (e) => {
+    if (performance.now() < blockGhostClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 
   function clearAnims() {
     anims.forEach((a) => a.cancel());
@@ -113,6 +122,7 @@
     const [p1, p2] = [...pointers.values()];
     if (!p1 || !p2) return;
 
+    tapCandidate = null;
     drag.active = false;
     drag.moved = false;
     track.classList.remove('is-dragging');
@@ -120,7 +130,7 @@
 
     pan.active = false;
     pan.moved = false;
-    blockClick = true;
+    suppressClickUntil = performance.now() + 250;
 
     pinch = {
       startDist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
@@ -142,7 +152,7 @@
       <div class="lb-backdrop" aria-hidden="true"></div>
       <div class="lb-shell">
         <div class="lb-stage">
-          <div class="lb-track" data-lb-track tabindex="0"></div>
+          <div class="lb-track" data-lb-track></div>
         </div>
 
         <header class="lb-top">
@@ -205,7 +215,8 @@
     bottomBar = dialog.querySelector('.lb-bottom');
 
     dialog.addEventListener('click', (e) => {
-      if (blockClick || drag.moved || pan.moved) return;
+      if (performance.now() < suppressClickUntil) return;
+
       if (e.target.closest('[data-lb-close]')) return close();
       if (e.target.closest('[data-lb-zoom]')) return toggleZoomAt();
       if (e.target.closest('[data-lb-save]')) return saveCurrent();
@@ -232,7 +243,7 @@
         return;
       }
 
-      if (e.target.closest('.lb-slide') || e.target === dialog || e.target === stage) {
+      if (e.target.closest('.lb-slide') || e.target === dialog || e.target === stage || e.target === track) {
         if (isZoomed()) resetZoom();
         else close();
       }
@@ -253,13 +264,25 @@
       }
     });
 
-    track.addEventListener('pointerdown', (e) => {
+    dialog.addEventListener('pointerdown', (e) => {
       if (e.button && e.button !== 0) return;
       lastPointerType = e.pointerType || 'mouse';
+
+      if (e.isPrimary) {
+        pointers.clear();
+        pinch = null;
+        blockSwipeUntilRelease = false;
+        tapCandidate = { id: e.pointerId, x: e.clientX, y: e.clientY, target: e.target };
+      } else {
+        tapCandidate = null;
+      }
+
+      // Button / UI bar taps shouldn't start stage dragging
+      if (e.target.closest('.lb-top, .lb-nav, .lb-bottom')) return;
+
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (pointers.size === 2) {
-        try { track.setPointerCapture(e.pointerId); } catch {}
         startPinch();
         return;
       }
@@ -273,7 +296,6 @@
         pan.sx = e.clientX - pan.x;
         pan.sy = e.clientY - pan.y;
         dialog.classList.add('is-panning');
-        try { track.setPointerCapture(e.pointerId); } catch {}
         return;
       }
 
@@ -291,7 +313,15 @@
       };
     });
 
-    track.addEventListener('pointermove', (e) => {
+    addEventListener('pointermove', (e) => {
+      if (!dialog?.open) return;
+
+      if (tapCandidate && e.pointerId === tapCandidate.id) {
+        if (Math.hypot(e.clientX - tapCandidate.x, e.clientY - tapCandidate.y) >= 8) {
+          tapCandidate = null;
+        }
+      }
+
       if (!pointers.has(e.pointerId)) return;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -344,8 +374,8 @@
       if (!drag.moved) {
         if (Math.hypot(dx, dy) < 6) return;
         drag.moved = true;
+        tapCandidate = null;
         track.classList.add('is-dragging');
-        try { track.setPointerCapture(e.pointerId); } catch {}
       }
 
       const now = performance.now();
@@ -363,14 +393,17 @@
     });
 
     const endGesture = (e) => {
-      pointers.delete(e.pointerId);
-      if (track.hasPointerCapture?.(e.pointerId)) {
-        try { track.releasePointerCapture(e.pointerId); } catch {}
-      }
+      if (!dialog?.open) return;
 
-      if (pinch && pointers.size < 2) {
+      const tap = tapCandidate && e.pointerId === tapCandidate.id ? tapCandidate : null;
+      if (tap) tapCandidate = null;
+
+      const hadPointer = pointers.delete(e.pointerId);
+
+      if (hadPointer && pinch && pointers.size < 2) {
         pinch = null;
         dialog.classList.remove('is-panning');
+        suppressClickUntil = performance.now() + 120;
 
         if (scale <= 1.05) {
           resetZoom();
@@ -391,43 +424,73 @@
             pan.sy = rem.y - pan.y;
           }
         }
-
-        if (pointers.size === 0) {
-          setTimeout(() => { blockClick = false; }, 50);
-        }
         return;
       }
 
       if (pointers.size === 0) {
         blockSwipeUntilRelease = false;
-        setTimeout(() => { blockClick = false; }, 50);
       }
 
       if (pan.active && e.pointerId === pan.id) {
+        const didPan = pan.moved;
         pan.active = false;
+        pan.moved = false;
         dialog.classList.remove('is-panning');
-        setTimeout(() => { pan.moved = false; }, 0);
-        return;
+        if (didPan) {
+          suppressClickUntil = performance.now() + 120;
+          return;
+        }
       }
 
-      if (!drag.active || e.pointerId !== drag.id) return;
-      drag.active = false;
-      track.classList.remove('is-dragging');
+      if (drag.active && e.pointerId === drag.id) {
+        const didMove = drag.moved;
+        const dx = drag.dx;
+        const vx = drag.vx;
 
-      if (drag.moved) {
-        const width = stageWidth();
-        const threshold = Math.min(90, width * 0.18);
-        let next = current;
-        if (drag.dx < -threshold || drag.vx < -0.35) next = Math.min(items.length - 1, current + 1);
-        else if (drag.dx > threshold || drag.vx > 0.35) next = Math.max(0, current - 1);
+        drag.active = false;
+        drag.moved = false;
+        track.classList.remove('is-dragging');
 
-        goTo(next, { wrap: false });
-        setTimeout(() => { drag.moved = false; }, 0);
+        if (didMove) {
+          suppressClickUntil = performance.now() + 120;
+          const width = stageWidth();
+          const threshold = Math.min(90, width * 0.18);
+          let next = current;
+          if (dx < -threshold || vx < -0.35) next = Math.min(items.length - 1, current + 1);
+          else if (dx > threshold || vx > 0.35) next = Math.max(0, current - 1);
+
+          goTo(next, { wrap: false });
+          return;
+        }
+      }
+
+      // Immediate close on tap (independent of browser synthetic click timing after swipe)
+      if (e.type === 'pointerup' && tap) {
+        const t = tap.target;
+        if (t.closest('[data-lb-close]')) {
+          suppressClickUntil = performance.now() + 350;
+          blockGhostClickUntil = performance.now() + 350;
+          close();
+          return;
+        }
+
+        if (
+          !t.closest('.lb-top, .lb-nav, .lb-bottom, .lb-slide img') &&
+          (t.closest('.lb-slide') || t === dialog || t === stage || t === track)
+        ) {
+          suppressClickUntil = performance.now() + 350;
+          if (isZoomed()) {
+            resetZoom();
+          } else {
+            blockGhostClickUntil = performance.now() + 350;
+            close();
+          }
+        }
       }
     };
 
-    track.addEventListener('pointerup', endGesture);
-    track.addEventListener('pointercancel', endGesture);
+    addEventListener('pointerup', endGesture);
+    addEventListener('pointercancel', endGesture);
 
     // Trackpad two-finger horizontal swipe
     track.addEventListener('wheel', (e) => {
@@ -461,9 +524,10 @@
     dialog.addEventListener('close', () => {
       pointers.clear();
       pinch = null;
+      tapCandidate = null;
       drag.active = false;
       drag.moved = false;
-      blockClick = false;
+      suppressClickUntil = 0;
       blockSwipeUntilRelease = false;
       track?.classList.remove('is-dragging');
       resetZoom();
@@ -555,6 +619,8 @@
           <img src="${esc(it.src)}" alt="">
         </button>
       `).join('');
+    } else {
+      thumbsWrap.innerHTML = '';
     }
 
     if (!dialog.open) dialog.showModal();

@@ -161,7 +161,8 @@
     "repos": [
       {
         "label": "React Lab",
-        "stack": "React.js + Typescript + Tailwind CSS",
+        "stack": "React.js",
+        "role": "HTML mini playground",
         "url": "https://github.com/yewontaung/react-lab"
       }
     ],
