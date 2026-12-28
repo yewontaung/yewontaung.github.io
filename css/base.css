@@ -248,10 +248,6 @@ section {
   transition: opacity .25s ease, transform .2s ease;
 }
 
-.snow-glass:hover {
-  transform: translateY(-2px);
-}
-
 .snow-toggle {
   position: relative;
   z-index: 1;
@@ -327,37 +323,61 @@ html:has(dialog[open]) .snow-glass {
   mix-blend-mode: normal;
 }
 
-:root[data-theme-dir="to-dark"]::view-transition-new(root),
-:root[data-theme-dir="to-light"]::view-transition-old(root) {
+:root[data-theme-dir]::view-transition-new(root) {
   z-index: 2;
-  --feather: 120px; /* width of the soft edge */
+  --feather: 48px; /* same value as `feather` in theme.js */
   -webkit-mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
     #000 var(--theme-r),
-    rgb(0 0 0 / .72) calc(var(--theme-r) + var(--feather) * .3),
-    rgb(0 0 0 / .28) calc(var(--theme-r) + var(--feather) * .7),
     transparent calc(var(--theme-r) + var(--feather)));
   mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
     #000 var(--theme-r),
-    rgb(0 0 0 / .72) calc(var(--theme-r) + var(--feather) * .3),
-    rgb(0 0 0 / .28) calc(var(--theme-r) + var(--feather) * .7),
     transparent calc(var(--theme-r) + var(--feather)));
 }
 
-:root[data-theme-dir="to-dark"]::view-transition-new(root) {
-  animation: theme-reveal 800ms cubic-bezier(.6, 0, .2, 1) both;
-}
-
-:root[data-theme-dir="to-light"]::view-transition-old(root) {
-  animation: theme-reveal 800ms cubic-bezier(.6, 0, .2, 1) reverse both;
-}
-
-/* Measurement marker used by js/theme.js; never visible */
+/* Measurement marker used by js/theme.js on touch devices; never visible */
 ::view-transition-group(theme-probe) {
   animation: none;
   visibility: hidden;
 }
 
 @keyframes theme-reveal {
-  from { --theme-r: -120px; } /* matches --feather: starts fully hidden */
+  from { --theme-r: var(--theme-start, -46px); }
   to   { --theme-r: var(--theme-end); }
+}
+
+@keyframes theme-collapse {
+  from { --theme-r: var(--theme-collapse-start, var(--theme-end)); }
+  to   { --theme-r: -96px; }
+}
+
+/* Remove mobile tap-disambiguation delay */
+.theme-toggle,
+.snow-toggle {
+  touch-action: manipulation;
+}
+
+/* Liquid press & spring interaction (matching .vp-circle without breaking glass) */
+.theme-glass,
+.snow-glass {
+  transition: opacity .25s ease, transform .2s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Dark to light: old page on top, its circle closing into the button */
+:root[data-theme-dir="to-light"]::view-transition-new(root) {
+  z-index: 1;
+  animation: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+:root[data-theme-dir="to-light"]::view-transition-old(root) {
+  --theme-r: 200vmax; /* fully visible until the animation starts */
+  z-index: 2;
+  animation: none;
+  mix-blend-mode: normal;
+  -webkit-mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
+    #000 var(--theme-r), transparent calc(var(--theme-r) + 48px));
+  mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
+    #000 var(--theme-r), transparent calc(var(--theme-r) + 48px));
 }

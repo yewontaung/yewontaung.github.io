@@ -172,7 +172,7 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 1.25rem;
-  margin-bottom: 1.65rem;
+  margin-bottom: 1.5rem;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -218,18 +218,18 @@
   }
 }
 
-/* --- CALM ARCHIVE GRID & CLICKABLE CARDS --- */
+/* --- COMPACT 3-COLUMN ARCHIVE GRID --- */
 .archive-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.35rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.05rem;
 }
 
 .archive-card {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 18px;
   corner-shape: superellipse(1.35);
   background: var(--surface);
   overflow: hidden;
@@ -240,6 +240,10 @@
   border-color: var(--line-strong);
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
+}
+
+.archive-card .project-media {
+  aspect-ratio: 16 / 10;
 }
 
 .archive-card .project-media img {
@@ -254,8 +258,8 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: .45rem;
-  padding: 1.15rem;
+  gap: .38rem;
+  padding: .9rem .95rem;
 }
 
 .archive-meta-row {
@@ -267,15 +271,16 @@
 
 .archive-meta {
   font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
-  font-size: .78rem;
+  font-size: .74rem;
   font-weight: 600;
   letter-spacing: -.01em;
   color: var(--accent);
 }
 
 .archive-arrow {
-  width: 15px;
-  height: 15px;
+  flex: none;
+  width: 14px;
+  height: 14px;
   color: var(--muted);
   opacity: .55;
   transition: opacity .2s, transform .2s, color .2s;
@@ -288,14 +293,14 @@
 }
 
 .archive-body h2 {
-  font-size: 1.12rem;
+  font-size: 1rem;
   line-height: 1.25;
 }
 
 .archive-body p {
   color: var(--muted);
-  font-size: .9rem;
-  line-height: 1.52;
+  font-size: .84rem;
+  line-height: 1.48;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -307,15 +312,55 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: .6rem;
+  gap: .5rem;
   margin-top: auto;
-  padding-top: .55rem;
+  padding-top: .45rem;
 }
 
-@media (max-width: 720px) {
-  .archive-grid { grid-template-columns: 1fr; gap: 1.05rem; }
+@media (max-width: 920px) {
+  .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 580px) {
+  .archive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+  }
+
+  .archive-card {
+    border-radius: 14px;
+    corner-shape: superellipse(1.3);
+  }
+
   .archive-card:hover { transform: none; }
-  .archive-body { padding: 1.05rem; }
+
+  .archive-body {
+    padding: .62rem .68rem;
+    gap: .22rem;
+  }
+
+  .archive-meta { font-size: .68rem; }
+  .archive-arrow { width: 12px; height: 12px; }
+
+  .archive-body h2 {
+    font-size: .86rem;
+    line-height: 1.24;
+  }
+
+  .archive-body p {
+    font-size: .74rem;
+    line-height: 1.38;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* Hide tag chips on small 2-col mobile cards so cards stay compact */
+  .archive-foot { display: none; }
+}
+
+/* Fallback for ultra-narrow screens (e.g. Fold cover display) */
+@media (max-width: 340px) {
+  .archive-grid { grid-template-columns: 1fr; }
 }
 
 /* --- MINIMAL BLOG CASE STUDY (?id=...) --- */
@@ -326,7 +371,6 @@
 
 .post-head,
 .post-stage-tabs,
-.post-body,
 .post-section,
 .post-pager {
   max-width: 660px;
@@ -642,7 +686,6 @@
   height: 100%;
 }
 
-/* Matches natural stage aspect-ratio in normal view (zero borders), contain in fullscreen */
 .vp-media video {
   object-fit: cover;
   display: block;
@@ -679,7 +722,6 @@
   cursor: pointer;
 }
 
-/* Middle 3 Glass Circles — no parent transform or opacity transition so backdrop-filter never lags */
 .vp-mid {
   position: absolute;
   inset: 0;
@@ -751,7 +793,6 @@
 .vp-stage.is-loading .vp-play-btn svg { display: none; }
 .vp-stage.is-loading .vp-spinner { display: block; }
 
-/* Keep -5s/+5s laid out at full size (visibility: hidden, opacity: 1) for instant SVG refraction */
 .vp-stage:not(.is-started) .vp-circle--step {
   visibility: hidden;
   pointer-events: none;
@@ -761,7 +802,6 @@
 .vp-stage.is-playing .vp-play-btn .vp-ico-play { display: none; }
 .vp-stage.is-playing:not(.is-loading) .vp-play-btn .vp-ico-pause { display: block; }
 
-/* Minimal Bottom Dark Gradient Progress Bar (no glass) */
 .vp-bottom {
   position: absolute;
   left: 0;
@@ -862,7 +902,6 @@
   gap: 4px;
 }
 
-/* Inline Volume Slider (no glass, icon on left, slider expands to the right) */
 .vp-vol {
   display: flex;
   align-items: center;
@@ -977,34 +1016,75 @@
   .vp-vol.is-open .vp-vol-scrub { width: 56px; }
 }
 
-/* Article prose */
-.post-body {
-  padding-bottom: 2rem;
+/* --- GIT TREE HIGHLIGHTS (aligned 2px ├─ / └─ branches, uniform accent color) --- */
+.git-tree {
+  --tree-line: color-mix(in srgb, var(--accent) 76%, var(--bg));
+  display: flex;
+  flex-direction: column;
 }
 
-.post-prose {
-  display: grid;
-  gap: 1rem;
-  color: color-mix(in srgb, var(--text) 84%, var(--bg));
-  font-size: 1rem;
-  line-height: 1.78;
-}
-
-.post-highlights {
-  display: grid;
-  gap: .6rem;
-  margin-top: 1.5rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--accent);
-}
-
-.post-highlights li {
-  color: var(--muted);
-  font-size: .93rem;
+.git-node {
+  position: relative;
+  padding: .4rem .55rem .4rem 1.4rem;
+  border-radius: 8px;
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+  font-size: .94rem;
   line-height: 1.55;
+  transition: color .18s ease, background-color .18s ease;
 }
 
-/* Hairline metadata sections (Repositories & Contributors) */
+.git-node:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+
+/* Continuous vertical trunk for all items except the last */
+.git-node:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--tree-line);
+}
+
+.git-node:first-child::before {
+  top: .45rem;
+  border-radius: 2px 2px 0 0;
+}
+
+/* Horizontal branch arm aligned to the first line's center */
+.git-node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.12rem;
+  width: .85rem;
+  height: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--tree-line);
+}
+
+/* Final item: seamless rounded └─ elbow */
+.git-node:last-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: .85rem;
+  height: calc(1.12rem + 2px);
+  border-left: 2px solid var(--tree-line);
+  border-bottom: 2px solid var(--tree-line);
+  border-bottom-left-radius: 7px;
+}
+
+.git-node:only-child::after {
+  top: .45rem;
+  height: calc(.67rem + 2px);
+}
+
+/* Hairline metadata sections (Highlights, Repositories & Team) */
 .post-section {
   padding-block: 1.5rem;
   border-top: 1px solid var(--line);
@@ -1027,7 +1107,7 @@
   place-items: center;
   min-width: 1.35rem;
   height: 1.35rem;
-  padding: 0 .42rem;
+  padding: 0 .48rem;
   border-radius: 999px;
   background: var(--surface-soft);
   font-family: Inter, system-ui, sans-serif;
@@ -1149,7 +1229,7 @@
   .repo-card:hover { transform: none; }
 }
 
-/* Contributors strip */
+/* Team & Contributors strip */
 .contrib-list {
   display: flex;
   flex-wrap: wrap;
@@ -1166,6 +1246,11 @@
   corner-shape: superellipse(1.15);
   background: var(--surface);
   transition: border-color .2s, color .2s;
+}
+
+.contrib-item--you {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
 }
 
 a.contrib-item:hover {
@@ -1185,6 +1270,11 @@ a.contrib-item:hover {
   font-size: .75rem;
   font-weight: 700;
   overflow: hidden;
+}
+
+.contrib-item--you .contrib-avatar {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .contrib-avatar img {
@@ -1279,8 +1369,6 @@ a.contrib-item:hover .contrib-arrow { color: var(--accent); }
     border-radius: 18px;
     corner-shape: superellipse(1.35);
   }
-  .post-body { padding-bottom: 1.5rem; }
-  .post-prose { font-size: .96rem; line-height: 1.74; }
   .post-section { padding-block: 1.25rem; }
   .pager-title { font-size: .86rem; }
 }
@@ -1296,14 +1384,3 @@ a.contrib-item:hover .contrib-arrow { color: var(--accent); }
 }
 
 .empty-state p { color: var(--muted); font-size: .95rem; }
-
-@media (max-width: 640px) {
-  .archive-card .project-media {
-    aspect-ratio: auto;
-  }
-
-  .archive-card .project-media img {
-    height: auto;
-    max-height: 70svh;
-  }
-}

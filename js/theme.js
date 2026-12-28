@@ -1,20 +1,20 @@
 // Theme: apply saved or system theme, then wire the toggle
 (() => {
+
   const root = document.documentElement;
   let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  try { theme = localStorage.getItem('theme') || theme; } catch {}
+  try { theme = localStorage.getItem('theme') || theme; } catch { }
   root.dataset.theme = theme;
 
   const applyTheme = (next) => {
     root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch {}
+    try { localStorage.setItem('theme', next); } catch { }
   };
 
   let transitionId = 0;
 
   // On mobile, the view transition's coordinates can start above the visible page
-  // (behind the address bar). This invisible 1px marker at the viewport's top-left
-  // lets us measure that gap.
+  // (behind the address bar). Measure that gap only on touch devices.
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
   probe.style.cssText =
@@ -23,6 +23,8 @@
   document.addEventListener('click', e => {
     const btn = e.target.closest('.theme-toggle');
     if (!btn) return;
+
+    const glassWrap = btn.closest('.theme-glass');
 
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,40 +38,56 @@
     const rect = btn.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    // Place the circle; (dx, dy) is the gap between viewport and transition coordinates
-    const place = (dx, dy, width, height) => {
-      const cx = x + dx;
-      const cy = y + dy;
-      const endRadius = Math.hypot(
-        Math.max(cx, width - cx),
-        Math.max(cy, height - cy)
-      );
-      root.style.setProperty('--theme-x', `${cx}px`);
-      root.style.setProperty('--theme-y', `${cy}px`);
-      root.style.setProperty('--theme-end', `${endRadius}px`);
-    };
+    const startRadius = Math.max(rect.width, rect.height) / 2;
+    const feather = 48; // keep equal to --feather in base.css
+    const needsProbe = matchMedia('(pointer: coarse)').matches;
 
-    place(0, 0, innerWidth, innerHeight);
-    document.body.append(probe);
+    if (needsProbe) document.body.append(probe);
     root.dataset.themeSwitching = '';
     root.dataset.themeDir = next === 'light' ? 'to-light' : 'to-dark';
 
     const transition = document.startViewTransition(() => applyTheme(next));
 
-    // ready rejects if the browser skips the transition; the theme still applies
+    // Runs before the first animated frame: measure, place, then animate,
+    // so the circle never starts at one point and jumps to another.
     transition.ready.then(() => {
       if (id !== transitionId) return;
+
+      let dx = 0, dy = 0, width = innerWidth, height = innerHeight;
+      if (needsProbe) {
+        const marker = getComputedStyle(root, '::view-transition-group(theme-probe)').transform;
+        const full = getComputedStyle(root, '::view-transition-group(root)');
+        const matrix = new DOMMatrix(marker === 'none' ? undefined : marker);
+        dx = matrix.m41;
+        dy = matrix.m42;
+        width = parseFloat(full.width) || width;
+        height = parseFloat(full.height) || height;
+      }
+
+      const cx = x + dx;
+      const cy = y + dy;
+      const endRadius = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy));
+      root.style.setProperty('--theme-x', `${cx}px`);
+      root.style.setProperty('--theme-y', `${cy}px`);
+
+      // to light: the OLD dark page shrinks into the button
+      // to dark: the NEW dark page grows out of the button
+      const toLight = next === 'light';
+      const small = toLight ? `${-feather}px` : `${startRadius - feather / 2}px`;
+      const big = `${endRadius}px`;
+
+      root.animate(
+        { '--theme-r': toLight ? [big, small] : [small, big] },
+        {
+          duration: 700,
+          easing: 'cubic-bezier(.45, .05, .55, .95)',
+          fill: 'both',
+          pseudoElement: toLight ? '::view-transition-old(root)' : '::view-transition-new(root)'
+        }
+      );
+
       delete root.dataset.themeSwitching;
 
-      const marker = getComputedStyle(root, '::view-transition-group(theme-probe)').transform;
-      const full = getComputedStyle(root, '::view-transition-group(root)');
-      const { m41, m42 } = new DOMMatrix(marker === 'none' ? undefined : marker);
-      place(
-        m41,
-        m42,
-        parseFloat(full.width) || innerWidth,
-        parseFloat(full.height) || innerHeight
-      );
     }).catch(() => {
       if (id === transitionId) delete root.dataset.themeSwitching;
     });
@@ -79,20 +97,15 @@
       probe.remove();
       delete root.dataset.themeDir;
       delete root.dataset.themeSwitching;
+      window.Glass?.refresh(); // page is visible to hit-testing again
     });
   });
 })();
 
 (() => {
-  const syncGlass = () => {
-    if (!window.Glass) return;
-    const dark = document.documentElement.dataset.theme === 'dark';
-    Glass.set({ tint: '#ffffff', opacity: 0.1, blur: 2 });
+  const applyGlassDefaults = () => {
+    window.Glass?.set({ tint: '#ffffff', opacity: 0.1, blur: 2 });
   };
 
-  addEventListener('DOMContentLoaded', syncGlass);
-  new MutationObserver(syncGlass).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme']
-  });
+  addEventListener('DOMContentLoaded', applyGlassDefaults);
 })();

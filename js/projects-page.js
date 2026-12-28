@@ -180,6 +180,19 @@
     return [];
   };
 
+  const getTeamInfo = (project) => {
+    const raw = Array.isArray(project.members) ? project.members
+      : (Array.isArray(project.contributors) ? project.contributors : []);
+    const teammates = raw
+      .map((entry) => (typeof entry === 'string' ? { name: entry } : entry))
+      .filter((m) => m?.name);
+
+    const isGroup = project.teamType === 'group' || (project.teamType !== 'solo' && teammates.length > 0);
+    const totalCount = isGroup ? teammates.length + 1 : 1;
+    const myRole = project.myRole || (isGroup ? 'Developer' : 'Solo Developer');
+    return { isGroup, teammates, totalCount, myRole };
+  };
+
   const renderFallbackMedia = (project) => {
     const stack = (project.tags || []).slice(0, 3).join(' · ');
     return `
@@ -205,7 +218,7 @@
       ? `<div class="project-media"><img src="${esc(thumb)}" alt="${esc(project.title)}" loading="lazy"></div>`
       : renderFallbackMedia(project);
 
-    const tags = (project.tags || []).slice(0, 4).map((t) => `<li>${esc(t)}</li>`).join('');
+    const tags = (project.tags || []).slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join('');
     const repos = normalizeRepos(project);
     const repoCount = repos.length > 1
       ? `<span class="repo-count">${repoIcon}${repos.length} repos</span>`
@@ -285,41 +298,45 @@
     });
   };
 
-  const renderContributors = (contributors) => {
-    if (!Array.isArray(contributors) || !contributors.length) return '';
+  const renderTeam = (project) => {
+    const { isGroup, teammates, totalCount, myRole } = getTeamInfo(project);
+    if (!isGroup) return '';
 
-    const list = contributors
-      .map((entry) => (typeof entry === 'string' ? { name: entry } : entry))
-      .filter((c) => c?.name);
+    const youChip = `
+      <span class="contrib-item contrib-item--you">
+        <span class="contrib-avatar" aria-hidden="true">Y</span>
+        <span class="contrib-meta">
+          <span class="contrib-name">Ye Wont Aung</span>
+          <span class="contrib-role">${esc(myRole)}</span>
+        </span>
+      </span>`;
 
-    if (!list.length) return '';
-
-    const items = list.map((c) => {
-      const initial = c.name.trim().charAt(0).toUpperCase();
-      const avatar = c.avatar
-        ? `<img src="${esc(c.avatar)}" alt="${esc(c.name)}" loading="lazy">`
+    const memberChips = teammates.map((m) => {
+      const initial = m.name.trim().charAt(0).toUpperCase();
+      const avatar = m.avatar
+        ? `<img src="${esc(m.avatar)}" alt="${esc(m.name)}" loading="lazy">`
         : esc(initial);
 
       const inner = `
         <span class="contrib-avatar" aria-hidden="true">${avatar}</span>
         <span class="contrib-meta">
-          <span class="contrib-name">${esc(c.name)}</span>
-          ${c.role ? `<span class="contrib-role">${esc(c.role)}</span>` : ''}
+          <span class="contrib-name">${esc(m.name)}</span>
+          ${m.role ? `<span class="contrib-role">${esc(m.role)}</span>` : ''}
         </span>
-        ${c.url ? `<svg class="contrib-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>` : ''}`;
+        ${m.url ? `<svg class="contrib-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>` : ''}`;
 
-      return c.url
-        ? `<a class="contrib-item" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+      return m.url
+        ? `<a class="contrib-item" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
         : `<span class="contrib-item">${inner}</span>`;
     }).join('');
 
     return `
       <section class="post-section">
         <h2 class="post-section-label">
-          ${list.length > 1 ? 'Contributors' : 'Contributor'}
-          <span class="post-section-count">${list.length}</span>
+          Team
+          <span class="post-section-count">${totalCount} members</span>
         </h2>
-        <div class="contrib-list">${items}</div>
+        <div class="contrib-list">${youChip}${memberChips}</div>
       </section>`;
   };
 
@@ -372,10 +389,16 @@
         ${galleryStageHtml}
       </div>` : '';
 
-    const overviewHtml = (project.overview || []).map((p) => `<p>${esc(p)}</p>`).join('');
-    const highlightsHtml = (project.highlights || []).length
-      ? `<ul class="post-highlights">${project.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>`
-      : '';
+    const highlightsHtml = (project.highlights || []).length ? `
+      <section class="post-section">
+        <h2 class="post-section-label">
+          Highlights
+          <span class="post-section-count">${project.highlights.length}</span>
+        </h2>
+        <ul class="git-tree">
+          ${project.highlights.map((h) => `<li class="git-node">${esc(typeof h === 'string' ? h : (h.what || ''))}</li>`).join('')}
+        </ul>
+      </section>` : '';
 
     const repos = normalizeRepos(project);
     const reposHtml = repos.length ? `
@@ -405,7 +428,7 @@
         </div>
       </section>` : '';
 
-    const contributorsHtml = renderContributors(project.contributors);
+    const teamHtml = renderTeam(project);
 
     const idx = projects.findIndex((p) => p.id === project.id);
     const prev = idx > 0 ? projects[idx - 1] : null;
@@ -448,14 +471,9 @@
         ${tabsHtml}
         ${stageStackHtml}
 
-        ${(overviewHtml || highlightsHtml) ? `
-          <div class="post-body">
-            ${overviewHtml ? `<div class="post-prose">${overviewHtml}</div>` : ''}
-            ${highlightsHtml}
-          </div>` : ''}
-
+        ${highlightsHtml}
         ${reposHtml}
-        ${contributorsHtml}
+        ${teamHtml}
         ${pagerHtml}
       </article>`;
 

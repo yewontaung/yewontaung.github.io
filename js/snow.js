@@ -13,7 +13,7 @@
   };
   const writePaused = (val) => {
     try { localStorage.setItem(STORAGE_KEY, val ? "1" : "0"); }
-    catch {}
+    catch { }
   };
 
   let userPaused = readPaused();
@@ -40,6 +40,7 @@
   snowGlass.dataset.glassDepth = "36";
   snowGlass.dataset.glassBlur = "1";
   snowGlass.dataset.glassBezel = "32";
+  snowGlass.dataset.glassAnimate = "true";
   snowGlass.className = "snow-glass";
 
   const toggleBtn = document.createElement("button");
@@ -68,8 +69,7 @@
   syncButtonUI();
 
   const SPRITE_SIZE = 32;
-  const POP_IN = 0.55;   // slower, softer spring pop-in (was 0.28)
-  const POP_OUT = 0.50;  // slower, gentle pop-out (was 0.24)
+  const POP_IN = 0.42; // seconds to spring pop-in
 
   let width = 0;
   let height = 0;
@@ -165,36 +165,38 @@
     });
   }
 
-  function lifePop(age, maxLife) {
+  function lifeMotion(age, maxLife) {
     if (age < POP_IN) {
       const t = age / POP_IN;
       const u = t - 1;
-      const scale = 1 + 2.55 * u * u * u + 1.55 * u * u; // gentle overshoot (~1.09)
-      return { scale: Math.max(0, scale), alpha: Math.min(1, t * 1.6) };
+      const scale = 1 + 2.55 * u * u * u + 1.55 * u * u; // spring pop-in (0 -> ~1.09 -> 1)
+      return { scale: Math.max(0, scale), alpha: Math.min(1, t * 1.8) };
     }
-    const rem = maxLife - age;
-    if (rem < POP_OUT) {
-      const t = Math.max(0, rem / POP_OUT);
-      const u = 1 - t;
-      const scale = 1 - (2.1 * u * u * u - 1.1 * u * u); // soft swell then shrink to 0
-      return { scale: Math.max(0, scale), alpha: Math.min(1, t * 1.4) };
+
+    const p = age / maxLife;
+    if (p > 0.35) {
+      // Start fading out sooner while falling
+      const t = Math.max(0, (1 - p) / 0.65);
+      const fade = t * t * (3 - 2 * t);
+      return { scale: 0.88 + 0.12 * fade, alpha: fade };
     }
+
     return { scale: 1, alpha: 1 };
   }
 
   function createFlake(staggerAge = false) {
     const depth = 0.45 + Math.random() * 0.75;
-    const maxLife = 5.2 + Math.random() * 3.6; // longer, calmer drift
+    const maxLife = 2.0 + Math.random() * 1.4; // ~2.0–3.4s lifespan
     return {
       x: Math.random() * width,
       y: Math.random() * (height * 0.78),
       size: 6.5 + depth * 6.5,
-      speedY: 7 + depth * 11,                // ~12–20 px/s (half the previous speed)
-      swayAmp: 9 + Math.random() * 14,
-      swayFreq: 0.38 + Math.random() * 0.45, // gentler sway
+      speedY: 12 + depth * 16,                // balanced ~19–31 px/s fall speed
+      swayAmp: 8 + Math.random() * 13,
+      swayFreq: 0.45 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.45,    // gentler spin
+      spin: (Math.random() - 0.5) * 0.55,
       alpha: 0.28 + depth * 0.36,
       age: staggerAge ? Math.random() * (maxLife * 0.8) : 0,
       maxLife,
@@ -234,7 +236,7 @@
         continue;
       }
 
-      const pop = lifePop(f.age, f.maxLife);
+      const pop = lifeMotion(f.age, f.maxLife);
       const drawSize = f.size * pop.scale;
       if (drawSize <= 0.1) continue;
 

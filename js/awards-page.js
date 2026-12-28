@@ -151,7 +151,7 @@
                 const yearItems = filtered.filter((i) => getYear(i.date) === year);
                 return `
                   <section class="timeline-year-group" aria-label="Year ${esc(year)}">
-                    <span class="timeline-year" data-glass data-glass-depth="28" data-glass-blur="1" data-glass-bezel="24">
+                    <span class="timeline-year" data-glass data-glass-animate="true" data-glass-depth="28" data-glass-blur="1" data-glass-bezel="24">
                       <span class="timeline-year-text">${esc(year)}</span>
                     </span>
                     <div class="timeline-nodes">

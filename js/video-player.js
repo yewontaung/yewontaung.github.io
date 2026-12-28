@@ -58,7 +58,7 @@
       <div class="vp-hit" aria-hidden="true"></div>
 
       <div class="vp-mid">
-        <button type="button" class="vp-circle vp-circle--step vp-rew-btn" data-glass data-glass-shape="circle"
+        <button type="button" class="vp-circle vp-circle--step vp-rew-btn" data-glass data-glass-animate data-glass-shape="circle"
           data-glass-bezel="22"
           data-glass-adaptive="false" data-glass-tint="#101418" data-glass-opacity="0.42"
           aria-label="Rewind 5 seconds">
@@ -71,7 +71,7 @@
           </svg>
         </button>
 
-        <button type="button" class="vp-circle vp-circle--main vp-play-btn" data-glass data-glass-shape="circle"
+        <button type="button" class="vp-circle vp-circle--main vp-play-btn" data-glass data-glass-animate data-glass-shape="circle"
           data-glass-bezel="28"
           data-glass-adaptive="false" data-glass-tint="#101418" data-glass-opacity="0.42"
           aria-label="Play or pause">
@@ -85,7 +85,7 @@
           <span class="vp-spinner" aria-hidden="true"></span>
         </button>
 
-        <button type="button" class="vp-circle vp-circle--step vp-fwd-btn" data-glass data-glass-shape="circle"
+        <button type="button" class="vp-circle vp-circle--step vp-fwd-btn" data-glass data-glass-animate data-glass-shape="circle"
           data-glass-bezel="22"
           data-glass-adaptive="false" data-glass-tint="#101418" data-glass-opacity="0.42"
           aria-label="Forward 5 seconds">

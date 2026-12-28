@@ -23,6 +23,7 @@
     ink: 0.8,        // white rim strength, 0–1 (1 = the original)
     dark: 1,         // black side rim strength, 0–1 (1 = the original)
     spread: 8,       // px, how far the white glow spreads inward from the top and bottom edges
+    animate: false,  // water-drop press and drag: data-glass-animate on the element
     adaptive: true,  // switch text/icons black or white to match what's underneath
     shape: 'pill',   // pill (Apple continuous) | classic (old pill) | circle | squircle | rounded | square | custom
     radius: null,    // px; overrides the shape's corner radius
@@ -32,13 +33,13 @@
   };
   // radius: CSS value (or a function of the box size); corner: superellipse k
   const shapes = {
-    pill:     { radius: '999px', corner: 1.15, apple: true },  // corner 1.15 is only used with a radius override
-    classic:  { radius: '999px', corner: 1.15 },
-    circle:   { radius: '50%',   corner: 1 },
+    pill: { radius: '999px', corner: 1.15, apple: true },  // corner 1.15 is only used with a radius override
+    classic: { radius: '999px', corner: 1.15 },
+    circle: { radius: '50%', corner: 1 },
     squircle: { radius: (w, h) => Math.min(w, h) * 0.3 + 'px', corner: 2 },
-    rounded:  { radius: '22px',  corner: 1 },
-    square:   { radius: '0px',   corner: 1 },
-    custom:   { radius: null,    corner: 1 }   // keeps your CSS border-radius
+    rounded: { radius: '22px', corner: 1 },
+    square: { radius: '0px', corner: 1 },
+    custom: { radius: null, corner: 1 }   // keeps your CSS border-radius
   };
   // Capsule based on Apple's continuous curve, deliberately pushed a bit further.
   // r = half the short side. Along the long side the corner is up to 1.25r, superellipse k up to 1.12 (defaults)
@@ -71,11 +72,51 @@
     node.style.setProperty('--lg-sin', x.toFixed(4));
     node.style.setProperty('--lg-cos', c.toFixed(4));
   }
-  function light(deg) {   // cheap: no maps or filters are rebuilt
+
+  // ---- light: throttled, visible glass only, paused while things move ----
+  const LIGHT_STEP = 3;    // degrees: smaller changes are ignored (lower = smoother)
+  const LIGHT_GAP = 100;   // ms between updates (lower = smoother)
+  let lightTimer = 0, lightLast = 0, lightScroll = -1e9;
+
+  function light(deg) {
     lightDeg = deg;
-    items.forEach((_, node) => paintLight(node));
-    cache.forEach(f => f.lit?.setAttribute('values', litValues()));
+    scheduleLight();
   }
+  function scheduleLight(delay) {
+    lightTimer ||= setTimeout(applyLight, delay ?? Math.max(0, LIGHT_GAP - (performance.now() - lightLast)));
+  }
+  function applyLight() {
+    lightTimer = 0;
+    const now = performance.now();
+    const busy = now - lightScroll < 150 || document.querySelector(
+      '.lb-dialog[open].is-moving, .lb-dialog[open].is-panning, .lb-dialog[open] .is-dragging');
+    if (busy) return scheduleLight(150);   // try again once it's still
+    lightLast = now;
+
+    const modal = document.querySelector('dialog[open]');
+    const due = [];
+    items.forEach((item, node) => {        // read everything first, write afterwards
+      if (item.deg !== undefined && Math.abs(((lightDeg - item.deg + 540) % 360) - 180) < LIGHT_STEP) return;
+      if (modal && !modal.contains(node)) return;
+      const b = node.getBoundingClientRect();
+      if (!b.width || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return;
+      due.push([node, item]);
+    });
+    const filters = new Set();
+    due.forEach(([node, item]) => {
+      item.deg = lightDeg;
+      paintLight(node);
+      const f = cache.get(item.key);
+      if (f?.lit) filters.add(f.lit);
+    });
+    if (filters.size) {
+      const values = litValues();
+      filters.forEach(lit => lit.setAttribute('values', values));
+    }
+  }
+  // catch up glass that was skipped, after scrolling or closing a dialog
+  addEventListener('scroll', () => { lightScroll = performance.now(); scheduleLight(150); }, { capture: true, passive: true });
+  addEventListener('close', () => scheduleLight(), true);
 
   const style = document.createElement('style');
   style.textContent = `:where(.lg){position:relative}
@@ -171,7 +212,22 @@ box-shadow:
     return ls.length ? ls.reduce((a, c) => a + c.luma, 0) / ls.length : null;
   }
 
-  function lumaAt(node, x, y) {
+  // Backgrounds are read once per pass: many sample points land on the same elements.
+  function bgLuma(e, memo) {
+    let l = memo.get(e);
+    if (l === undefined) {
+      const cs = getComputedStyle(e);
+      l = gradientLuma(cs.backgroundImage);
+      if (l === null) {
+        const c = parse(cs.backgroundColor);
+        l = c.alpha > 0.5 ? c.luma : null;
+      }
+      memo.set(e, l);
+    }
+    return l;
+  }
+
+  function lumaAt(node, x, y, memo) {
     let below = false;
     for (const e of document.elementsFromPoint(x, y)) {
       if (node.contains(e)) { below = true; continue; }
@@ -181,11 +237,8 @@ box-shadow:
         const l = imageLuma(e, x, y);
         if (l !== null) return l;
       }
-      const cs = getComputedStyle(e);
-      const gl = gradientLuma(cs.backgroundImage);
-      if (gl !== null) return gl;
-      const c = parse(cs.backgroundColor);
-      if (c.alpha > 0.5) return c.luma;
+      const bg = bgLuma(e, memo);
+      if (bg !== null) return bg;
     }
     return below ? 1 : null;
   }
@@ -207,9 +260,9 @@ box-shadow:
   }
 
   // Which colour this box needs, or null if the element's own colour already suits it.
-  function partColour(node, r, tone) {
+  function partColour(node, r, tone, memo) {
     const found = [.25, .5, .75]
-      .map(p => lumaAt(node, r.left + r.width * p, r.top + r.height / 2))
+      .map(p => lumaAt(node, r.left + r.width * p, r.top + r.height / 2, memo))
       .filter(v => v !== null);
     if (!found.length) return null;
     const under = found.reduce((a, v) => a + v, 0) / found.length < 0.45 ? 'dark' : 'light';
@@ -218,15 +271,18 @@ box-shadow:
 
   function updateParts() {
     partTimer = 0;
+    const openModal = document.querySelector('dialog[open]');
+    const memo = new Map();
     items.forEach((item, node) => {
       clearParts(node, item);
       const tone = node.dataset.glassOver;
       if (!item.adaptive || !tone || item.blur >= 10) return;   // heavy blur evens the backdrop out
+      if (openModal && !openModal.contains(node)) return;
       const box = node.getBoundingClientRect();
-      if (!box.width || box.bottom < 0 || box.top > innerHeight) return;
+      if (!box.width || box.bottom < 0 || box.top > innerHeight || box.right < 0 || box.left > innerWidth) return;
       node.querySelectorAll('svg,img[data-glass-icon]').forEach(icon => {
         if (icon.closest(SKIP)) return;
-        const k = partColour(node, icon.getBoundingClientRect(), tone);
+        const k = partColour(node, icon.getBoundingClientRect(), tone, memo);
         if (k) icon.dataset.glassPart = k;
       });
       if (!marks) return;
@@ -241,7 +297,7 @@ box-shadow:
           const r = range.getBoundingClientRect();
           if (!r.width) continue;
           budget--;
-          const k = partColour(node, r, tone);
+          const k = partColour(node, r, tone, memo);
           if (k) { marks[k].add(range); item.ranges.push([k, range]); }
         }
       }
@@ -251,33 +307,44 @@ box-shadow:
   function updateTones() {
     toneFrame = 0;
     lastTone = performance.now();
+    const openModal = document.querySelector('dialog[open]');
+    let anyAdaptive = false;
+    const memo = new Map(), changes = [];
     items.forEach((item, node) => {
       if (!item.adaptive) return;
+      if (openModal && !openModal.contains(node)) return;
+      anyAdaptive = true;
       const b = node.getBoundingClientRect();
       if (!b.width || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return;
       const found = [[.5, .5], [.25, .5], [.75, .5], [.5, .3], [.5, .7]]
-        .map(([px, py]) => lumaAt(node, b.left + b.width * px, b.top + b.height * py))
+        .map(([px, py]) => lumaAt(node, b.left + b.width * px, b.top + b.height * py, memo))
         .filter(v => v !== null);
       if (!found.length) return;
       const avg = found.reduce((a, v) => a + v, 0) / found.length;
       // two thresholds stop flicker on mid-tones
       const dark = node.dataset.glassOver === 'dark' ? avg < 0.6 : avg < 0.42;
       const tone = dark ? 'dark' : 'light';
-      if (node.dataset.glassOver !== tone) node.dataset.glassOver = tone;
+      if (node.dataset.glassOver !== tone) changes.push([node, tone]);
     });
-    partTimer ||= setTimeout(updateParts, 80);
+    // write after all reading, so the page isn't restyled between one element and the next
+    changes.forEach(([node, tone]) => { node.dataset.glassOver = tone; });
+    // letter-by-letter work is the costly part: wait until scrolling pauses
+    if (anyAdaptive) {
+      clearTimeout(partTimer);
+      partTimer = setTimeout(updateParts, 180);
+    }
   }
+
   let lastTone = 0, toneTimer = 0;
   function checkTones() {
     if (toneFrame || toneTimer) return;
-    const wait = lite ? 150 - (performance.now() - lastTone) : 0;
+    const wait = (lite ? 150 : 90) - (performance.now() - lastTone);
     if (wait > 0) toneTimer = setTimeout(() => { toneTimer = 0; checkTones(); }, wait);
     else toneFrame = requestAnimationFrame(updateTones);
   }
   const passive = { capture: true, passive: true };
   ['scroll', 'resize', 'click', 'pointerup', 'transitionend', 'animationend']
     .forEach(type => addEventListener(type, checkTones, passive));
-  addEventListener('pointermove', e => e.buttons && checkTones(), passive);
 
   const el = (name, attrs, parent) => {
     const n = document.createElementNS(NS, name);
@@ -344,7 +411,7 @@ box-shadow:
         const inner = rimOn ? ringStr * Math.max(0, 1 - Math.abs(dist - b) / 1.5) : 0;   // where the bezel ends
         const u = Math.hypot(nx, ny) || 1, ux = nx / u, uy = ny / u;
         for (const [X, Y, sx, sy] of [[x, y, 1, 1], [cw - 1 - x, y, -1, 1],
-                                      [x, ch - 1 - y, 1, -1], [cw - 1 - x, ch - 1 - y, -1, -1]]) {
+        [x, ch - 1 - y, 1, -1], [cw - 1 - x, ch - 1 - y, -1, -1]]) {
           const i = (Y * cw + X) * 4;
           d[i] = 128 + sx * dx; d[i + 1] = 128 + sy * dy; d[i + 2] = 255 * inner; d[i + 3] = 255;   // B: inner ring (unused by the bend)
           if (rimOn) {
@@ -384,17 +451,23 @@ box-shadow:
     }
     const id = 'lg-' + ++uid;
     const map = cachedMap(w, h, r, 2 ** o.corner, o.bezel, o.depth, o.edge, o.edgeWidth, o.ring, ry);
-    const node = el('filter', { id, x: 0, y: 0, width: w, height: h,
-      filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, svg);
-    el('feImage', { href: map.url, x: 0, y: 0, width: w, height: h,
-      preserveAspectRatio: 'none', result: 'map' }, node);
+    const node = el('filter', {
+      id, x: 0, y: 0, width: w, height: h,
+      filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB'
+    }, svg);
+    el('feImage', {
+      href: map.url, x: 0, y: 0, width: w, height: h,
+      preserveAspectRatio: 'none', result: 'map'
+    }, node);
     el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: o.blur, result: 'src' }, node);
-    const bend = (scale, result) => el('feDisplacementMap', { in: 'src', in2: 'map', scale,
-      xChannelSelector: 'R', yChannelSelector: 'G', result }, node);
+    const bend = (scale, result) => el('feDisplacementMap', {
+      in: 'src', in2: 'map', scale,
+      xChannelSelector: 'R', yChannelSelector: 'G', result
+    }, node);
     if (o.spectrum > 0) {
       [[1, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0'],
-       [0, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0'],
-       [-1, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0']].forEach(([dir, rgb], i) => {
+      [0, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0'],
+      [-1, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0']].forEach(([dir, rgb], i) => {
         bend(map.scale * (1 + dir * o.spectrum * 0.3), 'd' + i);
         el('feColorMatrix', { in: 'd' + i, values: rgb + '  0 0 0 1 0', result: 'c' + i }, node);
       });
@@ -404,8 +477,10 @@ box-shadow:
     } else bend(map.scale, 'bent');
     let litNode = null;
     if (map.rimUrl) {   // rim = the bent backdrop, brightened/deepened and made vivid
-      el('feImage', { href: map.rimUrl, x: 0, y: 0, width: w, height: h,
-        preserveAspectRatio: 'none', result: 'rimMask' }, node);
+      el('feImage', {
+        href: map.rimUrl, x: 0, y: 0, width: w, height: h,
+        preserveAspectRatio: 'none', result: 'rimMask'
+      }, node);
       litNode = el('feColorMatrix', { in: 'rimMask', values: litValues(), result: 'litA' }, node);
       el('feColorMatrix', { in: 'bent', type: 'saturate', values: o.edgeSat, result: 'vivid' }, node);
       const g = o.edgeGain;
@@ -430,7 +505,7 @@ box-shadow:
     const o = { ...defaults };
     for (const k in defaults) {
       const v = node.dataset['glass' + k[0].toUpperCase() + k.slice(1)];
-      if (v !== undefined) o[k] = k === 'tint' || k === 'shape' ? v : k === 'adaptive' ? v !== 'false' : +v;
+      if (v !== undefined) o[k] = k === 'tint' || k === 'shape' ? v : k === 'adaptive' || k === 'animate' ? v !== 'false' : +v;
     }
     return Object.assign(o, own);
   }
@@ -441,9 +516,12 @@ box-shadow:
     const o = options(node, item.own), s = node.style;
     if (lite) o.spectrum = 0;   // 1 displacement pass instead of 3
     item.adaptive = o.adaptive;
+    item.animate = o.animate;
+    // let a finger drag the glass instead of scrolling the page (scrollers keep scrolling)
+    const scrolls = node.scrollWidth > node.clientWidth + 1;
+    s.touchAction = o.animate && !scrolls ? (node.offsetHeight > 120 ? 'pan-y' : 'none') : '';
     item.blur = o.blur;
     if (!o.adaptive) delete node.dataset.glassOver;
-    checkTones();
     paintLight(node);
     s.setProperty('--lg-rim', o.rim + 'px');
     const put = (p, v) => v == null ? s.removeProperty(p) : s.setProperty(p, v);
@@ -517,6 +595,7 @@ box-shadow:
       frame = 0;
       dirty.forEach(render);
       dirty.clear();
+      checkTones();
     });
   }
 
@@ -542,6 +621,8 @@ box-shadow:
     if (!item) return;
     clearTimeout(item.timer);
     ro.unobserve(node);
+    rest(node);
+    node.style.touchAction = '';
     clearParts(node, item);
     if (item.key) release(item.key);
     items.delete(node);
@@ -554,6 +635,91 @@ box-shadow:
     node.style.removeProperty('corner-shape');
   }
 
+  // ---- water-drop motion (only glass with animate: true) ----
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const drops = new Map();   // node -> spring state: x, y, scaleX, scaleY
+  let dropFrame = 0, dropTime = 0, held = null;
+
+  function findDrop(target) {
+    let node = target.closest?.('.lg');
+    while (node && !items.get(node)?.animate) node = node.parentElement?.closest('.lg');
+    return node;
+  }
+
+  function dropFor(node) {
+    let d = drops.get(node);
+    if (!d) {
+      // keep any CSS translate of your own (e.g. translate: 0 -50% for centring)
+      const [bx = '0px', by = '0px'] = getComputedStyle(node).translate.replace('none', '').split(/ (?![^(]*\))/).filter(Boolean);
+      d = { bx, by, p: [0, 0, 1, 1], v: [0, 0, 0, 0], to: [0, 0, 1, 1] };
+      drops.set(node, d);
+    }
+    if (!dropFrame) { dropTime = performance.now(); dropFrame = requestAnimationFrame(tick); }
+    return d;
+  }
+
+  function rest(node) {
+    if (!drops.delete(node)) return;
+    node.style.translate = node.style.scale = '';
+    if (held?.node === node) held = null;
+  }
+
+  function tick(now) {
+    const dt = Math.max(0, Math.min((now - dropTime) / 1000, 0.032));
+    dropTime = now;
+    drops.forEach((d, node) => {
+      let moving = held?.node === node;
+      for (let i = 0; i < 4; i++) {   // under-damped spring = the liquid wobble
+        d.v[i] += (380 * (d.to[i] - d.p[i]) - 17 * d.v[i]) * dt;
+        d.p[i] += d.v[i] * dt;
+        const eps = i < 2 ? 0.1 : 0.002;
+        if (Math.abs(d.v[i]) > eps * 10 || Math.abs(d.to[i] - d.p[i]) > eps) moving = true;
+      }
+      if (!moving || !node.isConnected) return rest(node);
+      node.style.translate = `calc(${d.bx} + ${d.p[0]}px) calc(${d.by} + ${d.p[1]}px)`;
+      node.style.scale = `${d.p[2]} ${d.p[3]}`;
+    });
+    dropFrame = drops.size ? requestAnimationFrame(tick) : 0;
+  }
+
+  const wobble = d => { d.v[2] += 2.4; d.v[3] -= 2.4; };
+  const grow = node => Math.max(node.offsetWidth, node.offsetHeight) > 120 ? 1.03 : 1.1;
+
+  addEventListener('pointerdown', e => {
+    if (calm.matches || e.button > 0 || !e.isPrimary) return;
+    if (e.target.closest?.('input,textarea,select,[role=slider]')) return;
+    const node = findDrop(e.target);
+    if (!node) return;
+    const d = dropFor(node), g = grow(node);
+    d.to = [0, 0, g, g];
+    held = { node, id: e.pointerId, x: e.clientX, y: e.clientY };
+  }, passive);
+
+  addEventListener('pointermove', e => {
+    if (!held || e.pointerId !== held.id) return;
+    const d = dropFor(held.node), g = grow(held.node), limit = 14;
+    const x = limit * Math.tanh((e.clientX - held.x) / 60);   // rubber band
+    const y = limit * Math.tanh((e.clientY - held.y) / 60);
+    const ax = Math.abs(x) / limit, ay = Math.abs(y) / limit;
+    d.to = [x, y, g + 0.18 * ax - 0.09 * ay, g + 0.18 * ay - 0.09 * ax];
+  }, passive);
+
+  const letGo = e => {
+    if (!held || e.pointerId !== held.id) return;
+    const d = dropFor(held.node);
+    d.to = [0, 0, 1, 1];
+    wobble(d);
+    held = null;
+  };
+  addEventListener('pointerup', letGo, passive);
+  addEventListener('pointercancel', letGo, passive);
+
+  addEventListener('click', e => {   // keyboard activation has no pointer
+    if (e.detail !== 0 || calm.matches) return;
+    const node = findDrop(e.target);
+    if (node) wobble(dropFor(node));
+  }, passive);
+
   const refresh = () => { items.forEach((_, node) => queue(node)); checkTones(); };
   window.Glass = {
     apply, refresh, light, defaults, refracts, version: 'rim-orig-10',
@@ -564,30 +730,37 @@ box-shadow:
   const watched = ['data-glass', ...Object.keys(defaults).map(k =>
     'data-glass-' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()))];
   const mo = new MutationObserver(list => {
+    let touched = false;
     for (const m of list) {
       const t = m.target;
       if (m.type === 'childList') {
         m.addedNodes.forEach(n => {
           if (n.nodeType !== 1) return;
-          if (n.matches('[data-glass]')) apply(n);
-          n.querySelectorAll('[data-glass]').forEach(c => apply(c));
+          if (n.matches('[data-glass]')) { apply(n); touched = true; }
+          const kids = n.querySelectorAll('[data-glass]');
+          if (kids.length) { kids.forEach(c => apply(c)); touched = true; }
         });
         if (m.removedNodes.length) items.forEach((_, node) => {
-          if (!node.isConnected && node.hasAttribute('data-glass')) destroy(node);
+          if (!node.isConnected && node.hasAttribute('data-glass')) { destroy(node); touched = true; }
         });
       } else if (watched.includes(m.attributeName)) {
+        touched = true;
         if (m.attributeName !== 'data-glass') { if (items.has(t)) queue(t); }
         else if (t.hasAttribute('data-glass')) apply(t);
         else destroy(t);
+      } else if (t === document.documentElement || m.attributeName === 'data-tone' || t.closest?.('.lg')) {
+        touched = true;
       }
     }
-    checkTones();
+    if (touched) checkTones();
   });
   const init = () => {
     document.querySelectorAll('[data-glass]').forEach(n => apply(n));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-    mo.observe(document.body, { childList: true, subtree: true,
-      attributes: true, attributeFilter: [...watched, 'class', 'data-tone'] });
+    mo.observe(document.body, {
+      childList: true, subtree: true,
+      attributes: true, attributeFilter: [...watched, 'class', 'data-tone']
+    });
     checkTones();
   };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', init) : init();
