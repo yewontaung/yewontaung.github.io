@@ -2,6 +2,7 @@
    HTML:  <div data-glass data-glass-depth="30">…</div>
    JS:    const g = Glass.apply(el, {tint:'#000'}); g.set({blur:2}); g.destroy();
           Glass.set({...})  changes the defaults for all glass
+          Glass.light(45)   turn the light (degrees, clockwise from the top)
           Glass.refresh()   call after changing border-radius in your own CSS */
 (() => {
   const defaults = {
@@ -14,25 +15,41 @@
     opacity: 0,      // tint opacity, 0–1 (0 = no tint). null = let CSS vars decide
     saturate: 1.25,  // backdrop saturation behind the glass, 1 = off
     brightness: null, // dims the backdrop keeping its hue (<1 darker). null = theme decides
-    edge: 0.6,       // rim lit by the backdrop itself, 0–1 (0 = off)
-    edgeWidth: 2,    // px, width of that rim
+    edge: 1,         // rim lit by the backdrop itself, 0–1 (0 = off)
+    edgeWidth: 3,    // px, width of that rim (small = colour only on the outer edge)
     edgeSat: 1.8,    // how vivid the rim colours are, 1 = as is
-    edgeGain: 1.8,   // rim brightness multiplier (multiplies the backdrop, so no grey lift)
-    ink: 0.15,       // fixed white/black hairline, 0–1 (0 = none)
+    edgeGain: 2,     // rim brightness multiplier (multiplies the backdrop, so no grey lift)
+    ring: 0.2,       // faint ring where the refracting edge ends (lens thickness), 0–1
+    ink: 0.8,        // white rim strength, 0–1 (1 = the original)
+    dark: 1,         // black side rim strength, 0–1 (1 = the original)
+    spread: 8,       // px, how far the white glow spreads inward from the top and bottom edges
     adaptive: true,  // switch text/icons black or white to match what's underneath
-    shape: 'pill',   // pill | circle | squircle | rounded | square | custom
+    shape: 'pill',   // pill (Apple continuous) | classic (old pill) | circle | squircle | rounded | square | custom
     radius: null,    // px; overrides the shape's corner radius
-    corner: null     // superellipse k; overrides the shape's curve
+    corner: null,    // superellipse k; overrides the shape's curve
+    stretch: 0.25,   // pill only: how much earlier the curve starts (0.08 is closest to Apple)
+    full: 0.12       // pill only: how full the curve is (0.053 is closest to Apple)
   };
   // radius: CSS value (or a function of the box size); corner: superellipse k
   const shapes = {
-    pill:     { radius: '999px', corner: 1.15 },
+    pill:     { radius: '999px', corner: 1.15, apple: true },  // corner 1.15 is only used with a radius override
+    classic:  { radius: '999px', corner: 1.15 },
     circle:   { radius: '50%',   corner: 1 },
     squircle: { radius: (w, h) => Math.min(w, h) * 0.3 + 'px', corner: 2 },
     rounded:  { radius: '22px',  corner: 1 },
     square:   { radius: '0px',   corner: 1 },
     custom:   { radius: null,    corner: 1 }   // keeps your CSS border-radius
   };
+  // Capsule based on Apple's continuous curve, deliberately pushed a bit further.
+  // r = half the short side. Along the long side the corner is up to 1.25r, superellipse k up to 1.12 (defaults)
+  // (the closest fit to Apple's curve is 1.08r and 1.053);
+  // both ease back to a true semicircle as the shape gets close to square.
+  function capsule(w, h, stretch, full) {
+    const r = Math.min(w, h) / 2;
+    const u = Math.min(1, (Math.max(w, h) / 2 / r - 1) / 0.528665);
+    const long = r * (1 + stretch * u);
+    return { rx: w >= h ? long : r, ry: w >= h ? r : long, k: 1 + full * u };
+  }
   // Touch devices get a lighter filter and fewer tone checks. Set to false to disable.
   const lite = matchMedia('(pointer: coarse)').matches;
   const NS = 'http://www.w3.org/2000/svg';
@@ -41,18 +58,43 @@
   const hasCorner = CSS.supports('corner-shape', 'superellipse(2)');
   const items = new Map(), cache = new Map(), dirty = new Set();
   let svg, uid = 0, frame = 0;
+  // Light direction in degrees, clockwise from the top. One light for all glass.
+  let lightDeg = 0;
+  const lightVec = () => { const a = lightDeg * Math.PI / 180; return [Math.sin(a), Math.cos(a)]; };
+  // Alpha row that turns the rim mask into (normal . light)^2
+  const litValues = () => {
+    const [x, c] = lightVec(), y = -c;
+    return `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${x * x - x * y} ${y * y - x * y} ${2 * x * y} 0 0`;
+  };
+  function paintLight(node) {
+    const [x, c] = lightVec();
+    node.style.setProperty('--lg-sin', x.toFixed(4));
+    node.style.setProperty('--lg-cos', c.toFixed(4));
+  }
+  function light(deg) {   // cheap: no maps or filters are rebuilt
+    lightDeg = deg;
+    items.forEach((_, node) => paintLight(node));
+    cache.forEach(f => f.lit?.setAttribute('values', litValues()));
+  }
 
   const style = document.createElement('style');
   style.textContent = `:where(.lg){position:relative}
 .lg{background-color:color-mix(in srgb,var(--lg-tint,#fff) var(--lg-op,0%),transparent)!important;
 box-shadow:
- inset 0 calc(var(--lg-rim) + var(--lg-trim,0px)) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.95 * var(--lg-line,.25))),
- inset 0 calc((var(--lg-rim) + var(--lg-trim,0px)) * -1) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.85 * var(--lg-line,.25))),
- inset var(--lg-rim) 0 .5px rgb(0 0 0/calc(.55 * var(--lg-line,.25))),
- inset calc(var(--lg-rim) * -1) 0 .5px rgb(0 0 0/calc(.55 * var(--lg-line,.25))),
- inset 0 calc(var(--lg-rim) * 5) calc(var(--lg-rim) * 10) rgb(255 255 255/calc(.72 * var(--lg-glow,1) * var(--lg-line,.25))),
- inset 0 calc(var(--lg-rim) * -5) calc(var(--lg-rim) * 10) rgb(255 255 255/calc(.56 * var(--lg-glow,1) * var(--lg-line,.25))),
+ inset calc(var(--lg-sin,0) * (var(--lg-rim) + var(--lg-trim,0px)) * -1) calc(var(--lg-cos,1) * (var(--lg-rim) + var(--lg-trim,0px)) * 1) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.95 * var(--lg-line,1))),
+ inset calc(var(--lg-sin,0) * (var(--lg-rim) + var(--lg-trim,0px)) * 1) calc(var(--lg-cos,1) * (var(--lg-rim) + var(--lg-trim,0px)) * -1) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.85 * var(--lg-line,1))),
+ inset calc(var(--lg-cos,1) * var(--lg-rim) * 2) calc(var(--lg-sin,0) * var(--lg-rim) * 2) .5px calc(var(--lg-rim) * -1) rgb(0 0 0/calc(.55 * var(--lg-dark,1))),
+ inset calc(var(--lg-cos,1) * var(--lg-rim) * -2) calc(var(--lg-sin,0) * var(--lg-rim) * -2) .5px calc(var(--lg-rim) * -1) rgb(0 0 0/calc(.55 * var(--lg-dark,1))),
+ inset calc(var(--lg-sin,0) * var(--lg-spread,4px) * -0.5) calc(var(--lg-cos,1) * var(--lg-spread,4px) * 0.5) var(--lg-spread,4px) rgb(255 255 255/calc(.18 * var(--lg-line,1) * var(--lg-glow,1))),
+ inset calc(var(--lg-sin,0) * var(--lg-spread,4px) * 0.5) calc(var(--lg-cos,1) * var(--lg-spread,4px) * -0.5) var(--lg-spread,4px) rgb(255 255 255/calc(.14 * var(--lg-line,1) * var(--lg-glow,1))),
  var(--lg-shadow,0 4px 14px rgb(0 0 0/.12))!important}`;
+  style.textContent += `
+::highlight(lg-paper){color:var(--lg-paper,#fff)}
+::highlight(lg-ink){color:var(--lg-ink,#101014)}
+.lg.lg[data-glass-over] [data-glass-part=paper]{color:var(--lg-paper,#fff)!important}
+.lg.lg[data-glass-over] [data-glass-part=ink]{color:var(--lg-ink,#101014)!important}
+.lg.lg[data-glass-over] img[data-glass-part=paper]{filter:brightness(0) invert(1)}
+.lg.lg[data-glass-over] img[data-glass-part=ink]{filter:brightness(0)}`;
   style.textContent += `
 .lg[data-glass-over]{transition:color .2s}
 .lg[data-glass-over=light]{color:var(--lg-ink,#101014)!important}
@@ -62,13 +104,13 @@ box-shadow:
 .lg[data-glass-over=dark] img[data-glass-icon]{filter:brightness(0) invert(1)}`;
   // dark mode: the black sides vanish, so stop the white wrapping so far round.
   // bigger --lg-trim = shorter white arcs (0px = same as light mode)
-  const trim = '--lg-trim:1px;--lg-tint:#fff;--lg-op:0%;--lg-bright:.9;--lg-glow:.3;--lg-shadow:0 4px 14px rgb(0 0 0/.3)';
+  const trim = '--lg-trim:.35px;--lg-tint:#fff;--lg-op:0%;--lg-bright:.9;--lg-glow:.3;--lg-shadow:0 4px 14px rgb(0 0 0/.3)';
   style.textContent += `
 [data-theme=dark],.dark{${trim}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light],.light){${trim}}}`;
   // Look follows what is actually BEHIND the glass (adaptive tone), not the site's theme switch.
   style.textContent += `
-.lg[data-glass-over=dark]{--lg-op:0%;--lg-bright:.9;--lg-glow:.3;--lg-trim:1px;--lg-shadow:0 4px 14px rgb(0 0 0/.3)}
+.lg[data-glass-over=dark]{--lg-op:0%;--lg-bright:.9;--lg-glow:.3;--lg-trim:.35px;--lg-shadow:0 4px 14px rgb(0 0 0/.3)}
 .lg[data-glass-over=light]{--lg-op:0%;--lg-bright:.97;--lg-glow:1;--lg-trim:0px;--lg-shadow:0 4px 14px rgb(0 0 0/.12)}`;
   document.head.append(style);
 
@@ -148,6 +190,64 @@ box-shadow:
     return below ? 1 : null;
   }
 
+  // ---- per-letter contrast ----
+  // One colour per element can't cope with something like a dark line crossing a light
+  // backdrop, so letters and icons that sit on the opposite shade are recoloured one by one.
+  // Text is painted with the CSS Custom Highlight API, so your DOM is not changed.
+  const marks = window.Highlight && CSS.highlights
+    ? { paper: new Highlight(), ink: new Highlight() } : null;
+  if (marks) for (const k in marks) CSS.highlights.set('lg-' + k, marks[k]);
+  const SKIP = '[data-glass-keep],.active,input,textarea,select';
+  let partTimer = 0;
+
+  function clearParts(node, item) {
+    item.ranges?.forEach(([k, range]) => marks[k].delete(range));
+    item.ranges = [];
+    node.querySelectorAll('[data-glass-part]').forEach(e => delete e.dataset.glassPart);
+  }
+
+  // Which colour this box needs, or null if the element's own colour already suits it.
+  function partColour(node, r, tone) {
+    const found = [.25, .5, .75]
+      .map(p => lumaAt(node, r.left + r.width * p, r.top + r.height / 2))
+      .filter(v => v !== null);
+    if (!found.length) return null;
+    const under = found.reduce((a, v) => a + v, 0) / found.length < 0.45 ? 'dark' : 'light';
+    return under === tone ? null : under === 'dark' ? 'paper' : 'ink';
+  }
+
+  function updateParts() {
+    partTimer = 0;
+    items.forEach((item, node) => {
+      clearParts(node, item);
+      const tone = node.dataset.glassOver;
+      if (!item.adaptive || !tone || item.blur >= 10) return;   // heavy blur evens the backdrop out
+      const box = node.getBoundingClientRect();
+      if (!box.width || box.bottom < 0 || box.top > innerHeight) return;
+      node.querySelectorAll('svg,img[data-glass-icon]').forEach(icon => {
+        if (icon.closest(SKIP)) return;
+        const k = partColour(node, icon.getBoundingClientRect(), tone);
+        if (k) icon.dataset.glassPart = k;
+      });
+      if (!marks) return;
+      const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      let text, budget = 80;                                    // letters per element
+      while (budget > 0 && (text = walk.nextNode())) {
+        if (text.parentElement.closest(SKIP)) continue;
+        for (let i = 0; i < text.length && budget > 0; i++) {
+          if (!text.data[i].trim()) continue;
+          const range = new Range();
+          range.setStart(text, i); range.setEnd(text, i + 1);
+          const r = range.getBoundingClientRect();
+          if (!r.width) continue;
+          budget--;
+          const k = partColour(node, r, tone);
+          if (k) { marks[k].add(range); item.ranges.push([k, range]); }
+        }
+      }
+    });
+  }
+
   function updateTones() {
     toneFrame = 0;
     lastTone = performance.now();
@@ -165,6 +265,7 @@ box-shadow:
       const tone = dark ? 'dark' : 'light';
       if (node.dataset.glassOver !== tone) node.dataset.glassOver = tone;
     });
+    partTimer ||= setTimeout(updateParts, 80);
   }
   let lastTone = 0, toneTimer = 0;
   function checkTones() {
@@ -186,7 +287,7 @@ box-shadow:
   };
 
   // Displacement map: one quadrant is calculated, then mirrored to the other three.
-  function makeMap(w, h, r, n, bezel, depth, edge, ew) {
+  function makeMap(w, h, r, n, bezel, depth, edge, ew, ringStr, ry = r) {   // r = horizontal radius
     const res = Math.min(1, Math.sqrt(180000 / (w * h)));
     const cw = Math.max(2, Math.round(w * res)), ch = Math.max(2, Math.round(h * res));
     const canvas = document.createElement('canvas');
@@ -194,7 +295,7 @@ box-shadow:
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(cw, ch), d = img.data;
     const b = Math.max(1, Math.min(bezel, w / 2, h / 2));
-    // Rim mask: R = lit (specular) weight, G = shade weight. The filter paints the
+    // Rim mask: the rim weight split by surface direction, so the light can turn later. The filter paints the
     // backdrop's own colours through it, so the rim picks up the nearby background.
     const rimOn = edge > 0 && ew > 0;
     let rimCanvas, rimCtx, rimImg, rd;
@@ -221,9 +322,14 @@ box-shadow:
     for (let y = 0; y < Math.ceil(ch / 2); y++) {
       for (let x = 0; x < Math.ceil(cw / 2); x++) {
         const px = hw - (x + 0.5) / res, py = hh - (y + 0.5) / res; // from centre
-        const qx = px - (hw - r), qy = py - (hh - r);
+        const qx = px - (hw - r), qy = py - (hh - ry);
         let dist, nx = 0, ny = 0;
-        if (qx > 0 && qy > 0) {            // corner
+        if (qx > 0 && qy > 0 && r !== ry) {   // corner with unequal radii (Apple pill)
+          const ax = qx / r, ay = qy / ry, len = Math.pow(ax ** n + ay ** n, 1 / n);
+          nx = ax ** (n - 1) / r; ny = ay ** (n - 1) / ry;
+          const l = Math.hypot(nx, ny) || 1;
+          dist = (1 - len) * len ** (n - 1) / l; nx /= l; ny /= l;
+        } else if (qx > 0 && qy > 0) {     // corner
           const len = Math.pow(qx ** n + qy ** n, 1 / n);
           dist = r - len;
           nx = qx ** (n - 1); ny = qy ** (n - 1);
@@ -234,17 +340,19 @@ box-shadow:
         const m = dist >= 0 && dist < b ? lut[(dist / b * 128) | 0] / max : 0;
         // Top-left quadrant: outward normal is (-nx,-ny), so inward is (+nx,+ny).
         const dx = nx * m * 127, dy = ny * m * 127;
-        const ring = rimOn && dist >= 0 && dist < ew ? edge * Math.pow(1 - dist / ew, 1.5) : 0;
+        const ring = rimOn && dist >= 0 && dist < ew ? edge * Math.pow(1 - dist / ew, 2.2) : 0;
+        const inner = rimOn ? ringStr * Math.max(0, 1 - Math.abs(dist - b) / 1.5) : 0;   // where the bezel ends
+        const u = Math.hypot(nx, ny) || 1, ux = nx / u, uy = ny / u;
         for (const [X, Y, sx, sy] of [[x, y, 1, 1], [cw - 1 - x, y, -1, 1],
                                       [x, ch - 1 - y, 1, -1], [cw - 1 - x, ch - 1 - y, -1, -1]]) {
           const i = (Y * cw + X) * 4;
-          d[i] = 128 + sx * dx; d[i + 1] = 128 + sy * dy; d[i + 2] = 128; d[i + 3] = 255;
+          d[i] = 128 + sx * dx; d[i + 1] = 128 + sy * dy; d[i + 2] = 255 * inner; d[i + 3] = 255;   // B: inner ring (unused by the bend)
           if (rimOn) {
-            // light from the top-left: lit where the edge faces it or the opposite way
-            const a = Math.abs((sx * nx + sy * ny) * 0.7071);
-            rd[i] = 255 * ring * Math.max(0, (a - 0.4) / 0.6);
-            rd[i + 1] = 255 * ring * 0.7 * Math.max(0, (0.55 - a) / 0.55);
-            rd[i + 2] = 0; rd[i + 3] = 255;
+            const diag = sx * ux + sy * uy;
+            rd[i] = 255 * ring * ux * ux;
+            rd[i + 1] = 255 * ring * uy * uy;
+            rd[i + 2] = 255 * ring * diag * diag / 2;
+            rd[i + 3] = 255;
           }
         }
       }
@@ -267,7 +375,7 @@ box-shadow:
   }
 
   // Identical glass (same size and optics) shares one filter.
-  function getFilter(key, w, h, r, o) {
+  function getFilter(key, w, h, r, ry, o) {
     let f = cache.get(key);
     if (f) { f.users++; return f; }
     if (!svg) {
@@ -275,7 +383,7 @@ box-shadow:
       svg.style.position = 'absolute';
     }
     const id = 'lg-' + ++uid;
-    const map = cachedMap(w, h, r, 2 ** o.corner, o.bezel, o.depth, o.edge, o.edgeWidth);
+    const map = cachedMap(w, h, r, 2 ** o.corner, o.bezel, o.depth, o.edge, o.edgeWidth, o.ring, ry);
     const node = el('filter', { id, x: 0, y: 0, width: w, height: h,
       filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, svg);
     el('feImage', { href: map.url, x: 0, y: 0, width: w, height: h,
@@ -294,21 +402,21 @@ box-shadow:
       el('feComposite', { ...add, in: 'c0', in2: 'c1', result: 'rg' }, node);
       el('feComposite', { ...add, in: 'rg', in2: 'c2', result: 'bent' }, node);
     } else bend(map.scale, 'bent');
+    let litNode = null;
     if (map.rimUrl) {   // rim = the bent backdrop, brightened/deepened and made vivid
       el('feImage', { href: map.rimUrl, x: 0, y: 0, width: w, height: h,
         preserveAspectRatio: 'none', result: 'rimMask' }, node);
-      el('feColorMatrix', { in: 'rimMask', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0', result: 'litA' }, node);
-      el('feColorMatrix', { in: 'rimMask', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 1 0 0 0', result: 'shadeA' }, node);
+      litNode = el('feColorMatrix', { in: 'rimMask', values: litValues(), result: 'litA' }, node);
       el('feColorMatrix', { in: 'bent', type: 'saturate', values: o.edgeSat, result: 'vivid' }, node);
       const g = o.edgeGain;
       el('feColorMatrix', { in: 'vivid', values: `${g} 0 0 0 0  0 ${g} 0 0 0  0 0 ${g} 0 0  0 0 0 1 0`, result: 'bright' }, node);
-      el('feColorMatrix', { in: 'vivid', values: '.7 0 0 0 0  0 .7 0 0 0  0 0 .7 0 0  0 0 0 1 0', result: 'deep' }, node);
       el('feComposite', { in: 'bright', in2: 'litA', operator: 'in', result: 'lit' }, node);
-      el('feComposite', { in: 'deep', in2: 'shadeA', operator: 'in', result: 'shade' }, node);
+      el('feColorMatrix', { in: 'map', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'ringA' }, node);
+      el('feComposite', { in: 'bright', in2: 'ringA', operator: 'in', result: 'ringLit' }, node);
       const merge = el('feMerge', {}, node);
-      ['bent', 'shade', 'lit'].forEach(n => el('feMergeNode', { in: n }, merge));
+      ['bent', 'lit', 'ringLit'].forEach(n => el('feMergeNode', { in: n }, merge));
     }
-    f = { id, node, users: 1 };
+    f = { id, node, users: 1, lit: litNode };
     cache.set(key, f);
     return f;
   }
@@ -333,27 +441,36 @@ box-shadow:
     const o = options(node, item.own), s = node.style;
     if (lite) o.spectrum = 0;   // 1 displacement pass instead of 3
     item.adaptive = o.adaptive;
+    item.blur = o.blur;
     if (!o.adaptive) delete node.dataset.glassOver;
     checkTones();
+    paintLight(node);
     s.setProperty('--lg-rim', o.rim + 'px');
     const put = (p, v) => v == null ? s.removeProperty(p) : s.setProperty(p, v);
     put('--lg-tint', o.tint);                                   // null = theme decides (CSS)
     put('--lg-op', o.opacity == null ? null : o.opacity * 100 + '%');
+    s.setProperty('--lg-dark', o.dark);
+    s.setProperty('--lg-spread', o.spread + 'px');
     s.setProperty('--lg-line', o.ink);   // hairline strength (--lg-ink stays the text colour)
     s.setProperty('--lg-sat', o.saturate);
     put('--lg-bright', o.brightness);   // null = theme decides (CSS)
     const shape = shapes[o.shape] || shapes.pill;
+    // Needs corner-shape; an explicit radius or corner of your own wins.
+    const apple = shape.apple && hasCorner && o.radius == null && o.corner == null;
     o.corner = o.corner ?? shape.corner;
-    if (hasCorner) s.setProperty('corner-shape', `superellipse(${o.corner})`);
-    else o.corner = 1;
+    if (!hasCorner) o.corner = 1;
     s.aspectRatio = o.shape === 'circle' ? '1' : '';   // needs width OR height
 
     const w = node.offsetWidth, h = node.offsetHeight;
     if (!w || !h) return;
+    const cap = apple ? capsule(w, h, o.stretch, o.full) : null;
+    if (cap) o.corner = cap.k;
+    if (hasCorner) s.setProperty('corner-shape', `superellipse(${o.corner})`);
     s.borderRadius = item.radius;   // restores your own value for 'custom'
     const radius = o.radius != null ? o.radius + 'px'
       : typeof shape.radius === 'function' ? shape.radius(w, h) : shape.radius;
-    if (radius !== null) s.borderRadius = radius;
+    if (cap) s.borderRadius = `${cap.rx}px / ${cap.ry}px`;
+    else if (radius !== null) s.borderRadius = radius;
     if (!refracts) {
       const v = `blur(${Math.max(o.blur, 6)}px) saturate(${Math.max(o.saturate, 1.2)}) brightness(var(--lg-bright,1))`;
       s.backdropFilter = s.webkitBackdropFilter = v;
@@ -363,11 +480,13 @@ box-shadow:
     let r = parseFloat(raw) || 0;
     if (raw.includes('%')) r = r / 100 * Math.min(w, h);
     r = Math.min(r, w / 2, h / 2);
-    const key = [w, h, r, o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain].join();
+    let ry = r;
+    if (cap) { r = cap.rx; ry = cap.ry; }
+    const key = [w, h, r, ry, o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain, o.ring].join();
     const sat = ' saturate(var(--lg-sat,1)) brightness(var(--lg-bright,1))';   // vars: theme changes apply live
     if (key === item.key) { s.backdropFilter = `url(#${item.fid})${sat}`; return; }   // tint, ink, saturate cost nothing
 
-    const optics = [o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain].join();
+    const optics = [o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain, o.ring].join();
     const size = w + 'x' + h, now = performance.now();
     const animating = item.optics === optics && item.size !== size && now - item.sized < 100;
     if (item.size !== size) item.sized = now;
@@ -384,7 +503,7 @@ box-shadow:
       item.timer = setTimeout(() => queue(node), 130);
       return;
     }
-    const f = getFilter(key, w, h, r, o);
+    const f = getFilter(key, w, h, r, ry, o);
     if (item.key) release(item.key);
     item.key = key;
     item.fid = f.id;
@@ -423,6 +542,7 @@ box-shadow:
     if (!item) return;
     clearTimeout(item.timer);
     ro.unobserve(node);
+    clearParts(node, item);
     if (item.key) release(item.key);
     items.delete(node);
     dirty.delete(node);
@@ -436,12 +556,13 @@ box-shadow:
 
   const refresh = () => { items.forEach((_, node) => queue(node)); checkTones(); };
   window.Glass = {
-    apply, refresh, defaults, refracts, version: 'tintless-3',
+    apply, refresh, light, defaults, refracts, version: 'rim-orig-10',
     set(next) { Object.assign(defaults, next); refresh(); }
   };
 
   // Picks up glass added, removed or edited after the page has loaded.
-  const watched = ['data-glass', ...Object.keys(defaults).map(k => 'data-glass-' + k)];
+  const watched = ['data-glass', ...Object.keys(defaults).map(k =>
+    'data-glass-' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()))];
   const mo = new MutationObserver(list => {
     for (const m of list) {
       const t = m.target;

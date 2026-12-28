@@ -39,7 +39,7 @@
   snowGlass.dataset.glassShape = "circle";
   snowGlass.dataset.glassDepth = "36";
   snowGlass.dataset.glassBlur = "1";
-  snowGlass.dataset.glassBazel = "32";
+  snowGlass.dataset.glassBezel = "32";
   snowGlass.className = "snow-glass";
 
   const toggleBtn = document.createElement("button");
@@ -68,6 +68,9 @@
   syncButtonUI();
 
   const SPRITE_SIZE = 32;
+  const POP_IN = 0.55;   // slower, softer spring pop-in (was 0.28)
+  const POP_OUT = 0.50;  // slower, gentle pop-out (was 0.24)
+
   let width = 0;
   let height = 0;
   let sprites = [];
@@ -162,33 +165,38 @@
     });
   }
 
-  function lifeFade(p) {
-    if (p < 0.25) {
-      const t = p / 0.25;
-      return t * t * (3 - 2 * t);
+  function lifePop(age, maxLife) {
+    if (age < POP_IN) {
+      const t = age / POP_IN;
+      const u = t - 1;
+      const scale = 1 + 2.55 * u * u * u + 1.55 * u * u; // gentle overshoot (~1.09)
+      return { scale: Math.max(0, scale), alpha: Math.min(1, t * 1.6) };
     }
-    if (p > 0.68) {
-      const t = (1 - p) / 0.32;
-      return t * t * (3 - 2 * t);
+    const rem = maxLife - age;
+    if (rem < POP_OUT) {
+      const t = Math.max(0, rem / POP_OUT);
+      const u = 1 - t;
+      const scale = 1 - (2.1 * u * u * u - 1.1 * u * u); // soft swell then shrink to 0
+      return { scale: Math.max(0, scale), alpha: Math.min(1, t * 1.4) };
     }
-    return 1;
+    return { scale: 1, alpha: 1 };
   }
 
   function createFlake(staggerAge = false) {
     const depth = 0.45 + Math.random() * 0.75;
-    const maxLife = 3.6 + Math.random() * 2.8;
+    const maxLife = 5.2 + Math.random() * 3.6; // longer, calmer drift
     return {
       x: Math.random() * width,
-      y: Math.random() * (height * 0.84),
+      y: Math.random() * (height * 0.78),
       size: 6.5 + depth * 6.5,
-      speedY: 16 + depth * 22,
-      swayAmp: 7 + Math.random() * 12,
-      swayFreq: 0.55 + Math.random() * 0.75,
+      speedY: 7 + depth * 11,                // ~12–20 px/s (half the previous speed)
+      swayAmp: 9 + Math.random() * 14,
+      swayFreq: 0.38 + Math.random() * 0.45, // gentler sway
       phase: Math.random() * Math.PI * 2,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.75,
-      alpha: 0.24 + depth * 0.34,
-      age: staggerAge ? Math.random() * maxLife : 0,
+      spin: (Math.random() - 0.5) * 0.45,    // gentler spin
+      alpha: 0.28 + depth * 0.36,
+      age: staggerAge ? Math.random() * (maxLife * 0.8) : 0,
       maxLife,
       variant: Math.floor(Math.random() * 4),
     };
@@ -226,13 +234,15 @@
         continue;
       }
 
-      const fade = lifeFade(f.age / f.maxLife);
-      const drawSize = f.size * (0.82 + 0.18 * fade);
+      const pop = lifePop(f.age, f.maxLife);
+      const drawSize = f.size * pop.scale;
+      if (drawSize <= 0.1) continue;
+
       const half = drawSize / 2;
       const x = f.x + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
 
       ctx.save();
-      ctx.globalAlpha = f.alpha * fade;
+      ctx.globalAlpha = f.alpha * pop.alpha;
       ctx.translate(x, f.y);
       ctx.rotate(f.angle);
       ctx.drawImage(sprites[f.variant], -half, -half, drawSize, drawSize);
@@ -260,8 +270,12 @@
     userPaused = !userPaused;
     writePaused(userPaused);
     syncButtonUI();
-    if (userPaused) stop(true);
-    else start();
+    if (userPaused) {
+      stop(true);
+    } else {
+      flakes = flakes.map(() => createFlake(false));
+      start();
+    }
   });
 
   buildSprites();

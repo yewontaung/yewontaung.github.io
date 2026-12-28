@@ -15,6 +15,11 @@
   --shadow-sm: 0 1px 2px rgb(31 25 24 / .05);
   --shadow-md: 0 12px 28px -12px rgb(31 25 24 / .14);
   --radius: 14px;
+
+  --aurora-1: rgb(255 107 74 / .13);   /* bright coral */
+  --aurora-2: rgb(201 52 72 / .11);    /* deep crimson */
+  --aurora-3: rgb(244 63 94 / .09);    /* rose-magenta */
+  --aurora-4: rgb(251 146 60 / .08);   /* warm amber edge */  
   color-scheme: light;
 }
 
@@ -34,10 +39,21 @@
   --glow-2: rgb(231 111 81 / .10);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / .42);
   --shadow-md: 0 20px 44px -14px rgb(0 0 0 / .78);
+
+  --aurora-1: rgb(248 113 113 / .19);
+  --aurora-2: rgb(220 38 38 / .16);
+  --aurora-3: rgb(244 63 94 / .14);
+  --aurora-4: rgb(251 146 60 / .11);  
   color-scheme: dark;
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 html {
   scroll-behavior: smooth;
@@ -45,7 +61,9 @@ html {
   scrollbar-gutter: stable;
 }
 
-html:has(dialog[open]) { overflow: hidden; }
+html:has(dialog[open]) {
+  overflow: hidden;
+}
 
 body {
   position: relative;
@@ -64,35 +82,88 @@ body {
   height: 100vh;
   height: 100lvh;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
   contain: layout style paint;
   transform: translate3d(0, 0, 0);
-  will-change: transform;
-  background-image:
-    radial-gradient(ellipse 88% 70% at 50% 20%, transparent 35%, var(--bg) 100%),
-    radial-gradient(ellipse 75% 48% at 50% -8%, var(--glow-1), transparent 72%),
-    radial-gradient(ellipse 55% 42% at 85% 12%, var(--glow-2), transparent 70%),
-    radial-gradient(var(--line) 1.15px, transparent 1.15px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
-  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-image: radial-gradient(var(--line) 1.15px, transparent 1.15px);
+  background-size: 28px 28px;
 }
 
-h1, h2, h3 {
+/* Your original compact top glows with a subtle drift */
+.bg-decor::before {
+  content: "";
+  position: absolute;
+  inset: -4% -16% 0;
+  pointer-events: none;
+  will-change: transform;
+  background-image:
+    radial-gradient(ellipse 68% 46% at 50% 2%, var(--glow-1), transparent 70%),
+    radial-gradient(ellipse 50% 38% at 82% 16%, var(--glow-2), transparent 68%);
+  animation: glow-drift 9s ease-in-out infinite alternate;
+}
+
+/* Original edge vignette on top */
+.bg-decor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(ellipse 88% 70% at 50% 20%, transparent 35%, var(--bg) 100%);
+}
+
+@keyframes glow-drift {
+  0%   { transform: translate3d(-12vw, -1vh, 0) scale(.96); }
+  50%  { transform: translate3d(2vw, 3vh, 0) scale(1.06); }
+  100% { transform: translate3d(12vw, 0vh, 0) scale(1); }
+}
+
+h1,
+h2,
+h3 {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   line-height: 1.16;
   letter-spacing: -.025em;
 }
 
-h1 { font-size: clamp(2.4rem, 6vw, 3.85rem); font-weight: 800; }
-h2 { font-size: clamp(1.55rem, 3.5vw, 2.05rem); font-weight: 700; }
-h3 { font-size: 1.12rem; font-weight: 700; }
+h1 {
+  font-size: clamp(2.4rem, 6vw, 3.85rem);
+  font-weight: 800;
+}
 
-a { color: inherit; text-decoration: none; }
-ul { list-style: none; }
-img { display: block; max-width: 100%; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h2 {
+  font-size: clamp(1.55rem, 3.5vw, 2.05rem);
+  font-weight: 700;
+}
 
-a, button, [data-glass], .lg {
+h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+a,
+button,
+[data-glass],
+.lg {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -100,8 +171,14 @@ a, button, [data-glass], .lg {
   outline: none;
 }
 
-.container { width: min(100% - 2.5rem, 1020px); margin-inline: auto; }
-section { padding-block: clamp(3rem, 6.5vw, 4.75rem); }
+.container {
+  width: min(100% - 2.5rem, 1020px);
+  margin-inline: auto;
+}
+
+section {
+  padding-block: clamp(3rem, 6.5vw, 4.75rem);
+}
 
 .section-head {
   display: grid;
@@ -120,19 +197,39 @@ section { padding-block: clamp(3rem, 6.5vw, 4.75rem); }
   color: var(--accent);
 }
 
-.section-sub { margin-top: .3rem; color: var(--muted); font-size: .95rem; }
+.section-sub {
+  margin-top: .3rem;
+  color: var(--muted);
+  font-size: .95rem;
+}
 
 @media (max-width: 560px) {
-  .section-head { grid-template-columns: 1fr; gap: .35rem; margin-bottom: 1.5rem; }
+  .section-head {
+    grid-template-columns: 1fr;
+    gap: .35rem;
+    margin-bottom: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  * { animation: none !important; transition: none !important; }
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
-.reveal.waiting { opacity: 0; translate: 0 24px; }
-.reveal { transition: opacity .55s ease, translate .55s ease; }
+.reveal.waiting {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+.reveal {
+  transition: opacity .55s ease, translate .55s ease;
+}
 
 /* Seasonal glass snow toggle (bottom-right, injected Nov–Feb by js/snow.js) */
 .snow-glass {
@@ -151,7 +248,9 @@ section { padding-block: clamp(3rem, 6.5vw, 4.75rem); }
   transition: opacity .25s ease, transform .2s ease;
 }
 
-.snow-glass:hover { transform: translateY(-2px); }
+.snow-glass:hover {
+  transform: translateY(-2px);
+}
 
 .snow-toggle {
   position: relative;
@@ -179,9 +278,18 @@ section { padding-block: clamp(3rem, 6.5vw, 4.75rem); }
   stroke-linejoin: round;
 }
 
-.snow-toggle .snow-slash { display: none; }
-.snow-toggle[aria-pressed="false"] { color: var(--muted); opacity: .68; }
-.snow-toggle[aria-pressed="false"] .snow-slash { display: block; }
+.snow-toggle .snow-slash {
+  display: none;
+}
+
+.snow-toggle[aria-pressed="false"] {
+  color: var(--muted);
+  opacity: .68;
+}
+
+.snow-toggle[aria-pressed="false"] .snow-slash {
+  display: block;
+}
 
 html:has(dialog[open]) .snow-glass {
   opacity: 0;
@@ -195,4 +303,61 @@ html:has(dialog[open]) .snow-glass {
     width: 44px;
     height: 44px;
   }
+}
+
+/* Freeze element CSS transitions only while View Transition captures the snapshot */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* Soft-edged circular theme transition (origin and radius are set by js/theme.js).
+   Going dark: the dark page grows out of the button.
+   Going light: the dark page draws back into the button. */
+@property --theme-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-dir="to-dark"]::view-transition-new(root),
+:root[data-theme-dir="to-light"]::view-transition-old(root) {
+  z-index: 2;
+  --feather: 120px; /* width of the soft edge */
+  -webkit-mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
+    #000 var(--theme-r),
+    rgb(0 0 0 / .72) calc(var(--theme-r) + var(--feather) * .3),
+    rgb(0 0 0 / .28) calc(var(--theme-r) + var(--feather) * .7),
+    transparent calc(var(--theme-r) + var(--feather)));
+  mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
+    #000 var(--theme-r),
+    rgb(0 0 0 / .72) calc(var(--theme-r) + var(--feather) * .3),
+    rgb(0 0 0 / .28) calc(var(--theme-r) + var(--feather) * .7),
+    transparent calc(var(--theme-r) + var(--feather)));
+}
+
+:root[data-theme-dir="to-dark"]::view-transition-new(root) {
+  animation: theme-reveal 800ms cubic-bezier(.6, 0, .2, 1) both;
+}
+
+:root[data-theme-dir="to-light"]::view-transition-old(root) {
+  animation: theme-reveal 800ms cubic-bezier(.6, 0, .2, 1) reverse both;
+}
+
+/* Measurement marker used by js/theme.js; never visible */
+::view-transition-group(theme-probe) {
+  animation: none;
+  visibility: hidden;
+}
+
+@keyframes theme-reveal {
+  from { --theme-r: -120px; } /* matches --feather: starts fully hidden */
+  to   { --theme-r: var(--theme-end); }
 }
