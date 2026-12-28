@@ -25,15 +25,16 @@
     spread: 8,       // px, how far the white glow spreads inward from the top and bottom edges
     animate: false,  // water-drop press and drag: data-glass-animate on the element
     adaptive: true,  // switch text/icons black or white to match what's underneath
-    shape: 'pill',   // pill (Apple continuous) | classic (old pill) | circle | squircle | rounded | square | custom
+    shape: 'pill',   // pill | apple (Apple continuous) | classic (same as pill) | circle | squircle | rounded | square | custom
     radius: null,    // px; overrides the shape's corner radius
     corner: null,    // superellipse k; overrides the shape's curve
-    stretch: 0.25,   // pill only: how much earlier the curve starts (0.08 is closest to Apple)
-    full: 0.12       // pill only: how full the curve is (0.053 is closest to Apple)
+    stretch: 0.25,   // apple only: how much earlier the curve starts (0.08 is closest to Apple)
+    full: 0.12       // apple only: how full the curve is (0.053 is closest to Apple)
   };
   // radius: CSS value (or a function of the box size); corner: superellipse k
   const shapes = {
-    pill: { radius: '999px', corner: 1.15, apple: true },  // corner 1.15 is only used with a radius override
+    pill: { radius: '999px', corner: 1.15 },
+    apple: { radius: '999px', corner: 1.15, apple: true },  // corner 1.15 is only used with a radius override
     classic: { radius: '999px', corner: 1.15 },
     circle: { radius: '50%', corner: 1 },
     squircle: { radius: (w, h) => Math.min(w, h) * 0.3 + 'px', corner: 2 },

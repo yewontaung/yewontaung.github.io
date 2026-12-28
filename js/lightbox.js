@@ -156,27 +156,27 @@
         </div>
 
         <header class="lb-top">
-          <div class="lb-meta-pill" data-glass data-glass-depth="28" data-glass-bezel="28">
+          <div class="lb-meta-pill" data-glass data-glass-animate data-glass-depth="28" data-glass-bezel="28">
             <span class="lb-counter" data-lb-counter>1 / 1</span>
             <span class="lb-title" data-lb-title></span>
           </div>
 
           <div class="lb-actions">
-            <button type="button" class="lb-glass-btn" data-glass data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-zoom aria-label="Zoom image">
+            <button type="button" class="lb-glass-btn" data-glass data-glass-animate data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-zoom aria-label="Zoom image">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5M11 8v6M8 11h6" />
               </svg>
             </button>
 
-            <button type="button" class="lb-glass-btn" data-glass data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-save aria-label="Save image">
+            <button type="button" class="lb-glass-btn" data-glass data-glass-animate data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-save aria-label="Save image">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 4v11m0 0-4-4m4 4 4-4" />
                 <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
               </svg>
             </button>
 
-            <button type="button" class="lb-glass-btn" data-glass data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-close aria-label="Close preview">
+            <button type="button" class="lb-glass-btn" data-glass data-glass-animate data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-close aria-label="Close preview">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
@@ -184,17 +184,17 @@
           </div>
         </header>
 
-        <button type="button" class="lb-glass-btn lb-nav lb-nav--prev" data-glass data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-step="-1" aria-label="Previous image">
+        <button type="button" class="lb-glass-btn lb-nav lb-nav--prev" data-glass data-glass-animate data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-step="-1" aria-label="Previous image">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
         </button>
 
-        <button type="button" class="lb-glass-btn lb-nav lb-nav--next" data-glass data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-step="1" aria-label="Next image">
+        <button type="button" class="lb-glass-btn lb-nav lb-nav--next" data-glass data-glass-animate data-glass-shape="circle" data-glass-depth="28" data-glass-bezel="28" data-lb-step="1" aria-label="Next image">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
         </button>
 
         <footer class="lb-bottom">
           <p class="lb-caption" data-lb-caption hidden></p>
-          <div class="lb-thumbs" data-glass data-glass-shape="custom" data-glass-corner="1.5" data-glass-depth="28" data-glass-bezel="28" data-lb-thumbs hidden></div>
+          <div class="lb-thumbs" data-glass data-glass-animate data-glass-shape="custom" data-glass-corner="1.5" data-glass-depth="28" data-glass-bezel="28" data-lb-thumbs hidden></div>
         </footer>
       </div>
     `;
