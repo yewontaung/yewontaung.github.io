@@ -174,10 +174,10 @@
     }
 
     const p = age / maxLife;
-    if (p > 0.35) {
-      // Start fading out sooner while falling
-      const t = Math.max(0, (1 - p) / 0.65);
-      const fade = t * t * (3 - 2 * t);
+    if (p > 0.34) {
+      // Hold briefly at full opacity, then fade out faster while falling
+      const t = Math.max(0, (1 - p) / 0.66);
+      const fade = t * t;
       return { scale: 0.88 + 0.12 * fade, alpha: fade };
     }
 
@@ -186,12 +186,12 @@
 
   function createFlake(staggerAge = false) {
     const depth = 0.45 + Math.random() * 0.75;
-    const maxLife = 2.0 + Math.random() * 1.4; // ~2.0–3.4s lifespan
+    const maxLife = 1.8 + Math.random() * 1.0; // ~1.8–2.8s lifespan
     return {
       x: Math.random() * width,
       y: Math.random() * (height * 0.78),
       size: 6.5 + depth * 6.5,
-      speedY: 12 + depth * 16,                // balanced ~19–31 px/s fall speed
+      speedY: 6 + depth * 8,                  // slower ~10–16 px/s fall speed
       swayAmp: 8 + Math.random() * 13,
       swayFreq: 0.45 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2,

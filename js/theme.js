@@ -20,11 +20,22 @@
   probe.style.cssText =
     'position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none;view-transition-name:theme-probe';
 
+  // The clicked glass gets its own layer, showing the LIVE element, so its jelly keeps moving.
+  const liveStyle = document.createElement('style');
+  liveStyle.textContent = `
+::view-transition-group(theme-btn){animation:none}
+::view-transition-old(theme-btn){display:none}
+::view-transition-new(theme-btn){animation:none;opacity:1;mix-blend-mode:normal}
+/* refraction smears into a box on its own layer: switch it off for that moment */
+[data-theme-live]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}`;
+  document.head.append(liveStyle);
+  let liveEl = null;
+
   document.addEventListener('click', e => {
     const btn = e.target.closest('.theme-toggle');
     if (!btn) return;
 
-    const glassWrap = btn.closest('.theme-glass');
+    const glass = btn.closest('.theme-glass') || btn;
 
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,6 +56,11 @@
     if (needsProbe) document.body.append(probe);
     root.dataset.themeSwitching = '';
     root.dataset.themeDir = next === 'light' ? 'to-light' : 'to-dark';
+
+    if (liveEl) { liveEl.style.viewTransitionName = ''; delete liveEl.dataset.themeLive; }   // names must be unique
+    liveEl = glass;
+    glass.style.viewTransitionName = 'theme-btn';
+    glass.dataset.themeLive = '';
 
     const transition = document.startViewTransition(() => applyTheme(next));
 
@@ -95,6 +111,8 @@
     transition.finished.finally(() => {
       if (id !== transitionId) return;
       probe.remove();
+      glass.style.viewTransitionName = '';
+      delete glass.dataset.themeLive;
       delete root.dataset.themeDir;
       delete root.dataset.themeSwitching;
       window.Glass?.refresh(); // page is visible to hit-testing again

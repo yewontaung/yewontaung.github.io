@@ -194,7 +194,7 @@
 
         <footer class="lb-bottom">
           <p class="lb-caption" data-lb-caption hidden></p>
-          <div class="lb-thumbs" data-glass data-glass-animate data-glass-shape="custom" data-glass-corner="1.5" data-glass-depth="28" data-glass-bezel="28" data-lb-thumbs hidden></div>
+          <div class="lb-thumbs" data-glass data-glass-shape="custom" data-glass-corner="1.5" data-glass-depth="28" data-glass-bezel="28" data-lb-thumbs hidden></div>
         </footer>
       </div>
     `;

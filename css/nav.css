@@ -1,4 +1,4 @@
-/* Glass navigation with smooth active-label & pill length transition */
+/* Glass navigation with smooth active-label, pill length & iOS drag transition */
 .nav {
   position: fixed;
   z-index: 10;
@@ -18,6 +18,7 @@
 }
 
 .nav-pill {
+  position: relative;
   display: flex;
   align-items: center;
   gap: .65rem;
@@ -26,16 +27,25 @@
   height: 52px;
   padding: 0 8px;
   border-radius: 999px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .brand {
+  position: relative;
+  z-index: 1;
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: .55rem;
-  padding-right: .35rem;
+  height: 36px;
+  padding-right: .6rem;
+  border-radius: 999px;
+  corner-shape: superellipse(1.15);
   font-weight: 600;
   font-size: .9rem;
+  -webkit-user-drag: none;
 }
 
 .brand-avatar {
@@ -60,6 +70,8 @@
   height: 100%;
   object-fit: cover;
   object-position: top center;
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 .nav-links {
@@ -89,9 +101,13 @@
   color: var(--muted);
   transition: color .25s ease;
   white-space: nowrap;
+  -webkit-user-drag: none;
 }
 
-.nav-links a:hover { color: var(--text); }
+.nav-links a:hover,
+.nav-links a.is-preview {
+  color: var(--text);
+}
 
 .nav-links a.active {
   color: color-mix(in srgb, var(--accent) 75%, var(--text));
@@ -121,7 +137,20 @@
   corner-shape: superellipse(1.15);
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   opacity: 0;
-  transition: translate .35s cubic-bezier(.3, 1.35, .5, 1), width .35s cubic-bezier(.3, 1.35, .5, 1), opacity .2s;
+  pointer-events: none;
+  will-change: translate, width;
+  /* Position and width are animated by nav.js, so they are not transitioned here */
+  transition: background-color .2s ease, opacity .2s;
+}
+
+/* Clean background-only tracking during drag (no rim) */
+.nav-pill.is-dragging {
+  cursor: grabbing;
+}
+
+.nav-pill.is-dragging .nav-indicator {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  transition: background-color .15s ease, opacity .15s;
 }
 
 .theme-glass { flex: none; width: 52px; height: 52px; border-radius: 50%; }
@@ -142,6 +171,9 @@
 
 /* Mobile: pill hugs its content and smoothly animates its length */
 @media (max-width: 640px) {
+  /* One shared timing for every size change, so the pill length glides without bulging */
+  .nav { --nav-ease: .34s cubic-bezier(.25, 1, .5, 1); }
+
   .nav { gap: .4rem; padding-inline: .5rem; }
 
   .nav-pill {
@@ -154,7 +186,7 @@
 
   .theme-glass { width: 44px; height: 44px; }
 
-  .brand { padding-right: 0; }
+  .brand { height: 32px; padding-right: 0; }
   .brand-name { display: none; }
   .brand-avatar { width: 32px; height: 32px; }
 
@@ -164,14 +196,61 @@
     height: 32px;
     min-width: 30px;
     padding: 0 .45rem;
+    overflow: hidden;
+    /* Same type metrics active or not: font changes cannot be animated smoothly */
+    font-size: .78rem;
+    font-weight: 700;
+    transition:
+      padding var(--nav-ease),
+      color .25s ease;
   }
 
-  .nav-links a .nav-icon { display: block; width: 16px; height: 16px; }
-  .nav-links a .nav-label { display: none; }
+  .nav-links a .nav-icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    opacity: 1;
+    transition:
+      width var(--nav-ease),
+      opacity .2s ease;
+  }
 
-  .nav-links a.active { padding: 0 .7rem; font-size: .78rem; font-weight: 700; }
-  .nav-links a.active .nav-icon { display: none; }
-  .nav-links a.active .nav-label { display: inline; }
+  .nav-links a .nav-label {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      max-width var(--nav-ease),
+      opacity .2s ease;
+  }
+
+  .nav-links a.active {
+    padding: 0 .7rem;
+  }
+
+  .nav-links a.active .nav-icon {
+    width: 0;
+    opacity: 0;
+  }
+
+  .nav-links a.active .nav-label {
+    max-width: var(--label-w, 72px); /* real label width, set by nav.js */
+    opacity: 1;
+  }
+}
+
+/* Mobile drag: every tab is an icon, so the indicator keeps one size and just slides */
+@media (max-width: 640px) {
+  .nav-pill.is-dragging .nav-links { justify-content: space-between; }
+  .nav-pill.is-dragging .nav-links a.active { padding: 0 .45rem; }
+  .nav-pill.is-dragging .nav-links a.active .nav-icon { width: 16px; opacity: 1; }
+  .nav-pill.is-dragging .nav-links a.active .nav-label { max-width: 0; opacity: 0; }
+  .nav-links.is-settling { justify-content: space-between; transition: width var(--nav-ease); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links a, .nav-links a .nav-icon, .nav-links a .nav-label { transition: none !important; }
 }
 
 /* Keep active nav tab strong and readable over the soft .nav-indicator */

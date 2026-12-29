@@ -23,6 +23,9 @@
     ink: 0.8,        // white rim strength, 0–1 (1 = the original)
     dark: 1,         // black side rim strength, 0–1 (1 = the original)
     spread: 8,       // px, how far the white glow spreads inward from the top and bottom edges
+    glow: 1,         // brightness of that white glow (2 = twice as strong)
+    darkArc: 74,     // degrees the black rim wraps from the middle of each side (60 = the old length)
+    squish: 1,       // strength of the press/tap jelly (needs animate), 0 = off
     animate: false,  // water-drop press and drag: data-glass-animate on the element
     adaptive: true,  // switch text/icons black or white to match what's underneath
     shape: 'pill',   // pill | apple (Apple continuous) | classic (same as pill) | circle | squircle | rounded | square | custom
@@ -35,7 +38,6 @@
   const shapes = {
     pill: { radius: '999px', corner: 1.15 },
     apple: { radius: '999px', corner: 1.15, apple: true },  // corner 1.15 is only used with a radius override
-    classic: { radius: '999px', corner: 1.15 },
     circle: { radius: '50%', corner: 1 },
     squircle: { radius: (w, h) => Math.min(w, h) * 0.3 + 'px', corner: 2 },
     rounded: { radius: '22px', corner: 1 },
@@ -123,12 +125,13 @@
   style.textContent = `:where(.lg){position:relative}
 .lg{background-color:color-mix(in srgb,var(--lg-tint,#fff) var(--lg-op,0%),transparent)!important;
 box-shadow:
+ inset calc(var(--lg-cos,1) * var(--lg-drim,.4px) * (1 + var(--lg-k,1)) * 1) calc(var(--lg-sin,0) * var(--lg-drim,.4px) * (1 + var(--lg-k,1)) * 1) .2px calc(var(--lg-drim,.4px) * var(--lg-k,1) * -1) rgb(0 0 0/calc(.55 * var(--lg-dark,1))),
+ inset calc(var(--lg-cos,1) * var(--lg-drim,.4px) * (1 + var(--lg-k,1)) * -1) calc(var(--lg-sin,0) * var(--lg-drim,.4px) * (1 + var(--lg-k,1)) * -1) .2px calc(var(--lg-drim,.4px) * var(--lg-k,1) * -1) rgb(0 0 0/calc(.55 * var(--lg-dark,1))),
  inset calc(var(--lg-sin,0) * (var(--lg-rim) + var(--lg-trim,0px)) * -1) calc(var(--lg-cos,1) * (var(--lg-rim) + var(--lg-trim,0px)) * 1) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.95 * var(--lg-line,1))),
  inset calc(var(--lg-sin,0) * (var(--lg-rim) + var(--lg-trim,0px)) * 1) calc(var(--lg-cos,1) * (var(--lg-rim) + var(--lg-trim,0px)) * -1) .5px calc(var(--lg-trim,0px) * -1) rgb(255 255 255/calc(.85 * var(--lg-line,1))),
- inset calc(var(--lg-cos,1) * var(--lg-rim) * 2) calc(var(--lg-sin,0) * var(--lg-rim) * 2) .5px calc(var(--lg-rim) * -1) rgb(0 0 0/calc(.55 * var(--lg-dark,1))),
- inset calc(var(--lg-cos,1) * var(--lg-rim) * -2) calc(var(--lg-sin,0) * var(--lg-rim) * -2) .5px calc(var(--lg-rim) * -1) rgb(0 0 0/calc(.55 * var(--lg-dark,1))),
- inset calc(var(--lg-sin,0) * var(--lg-spread,4px) * -0.5) calc(var(--lg-cos,1) * var(--lg-spread,4px) * 0.5) var(--lg-spread,4px) rgb(255 255 255/calc(.18 * var(--lg-line,1) * var(--lg-glow,1))),
- inset calc(var(--lg-sin,0) * var(--lg-spread,4px) * 0.5) calc(var(--lg-cos,1) * var(--lg-spread,4px) * -0.5) var(--lg-spread,4px) rgb(255 255 255/calc(.14 * var(--lg-line,1) * var(--lg-glow,1))),
+ inset calc(var(--lg-sin,0) * var(--lg-spread,4px) * -0.5) calc(var(--lg-cos,1) * var(--lg-spread,4px) * 0.5) var(--lg-spread,4px) rgb(255 255 255/calc(.18 * var(--lg-line,1) * var(--lg-glow,1) * var(--lg-boost,1))),
+ inset calc(var(--lg-sin,0) * var(--lg-spread,4px) * 0.5) calc(var(--lg-cos,1) * var(--lg-spread,4px) * -0.5) var(--lg-spread,4px) rgb(255 255 255/calc(.14 * var(--lg-line,1) * var(--lg-glow,1) * var(--lg-boost,1))),
+ inset 0 0 0 100vmax rgb(255 255 255/calc(var(--lg-press,0) * .1)),
  var(--lg-shadow,0 4px 14px rgb(0 0 0/.12))!important}`;
   style.textContent += `
 ::highlight(lg-paper){color:var(--lg-paper,#fff)}
@@ -272,6 +275,7 @@ box-shadow:
 
   function updateParts() {
     partTimer = 0;
+    if (document.documentElement.dataset.themeDir) return;
     const openModal = document.querySelector('dialog[open]');
     const memo = new Map();
     items.forEach((item, node) => {
@@ -308,6 +312,7 @@ box-shadow:
   function updateTones() {
     toneFrame = 0;
     lastTone = performance.now();
+    if (document.documentElement.dataset.themeDir) return;   // theme.js calls refresh() afterwards
     const openModal = document.querySelector('dialog[open]');
     let anyAdaptive = false;
     const memo = new Map(), changes = [];
@@ -387,6 +392,8 @@ box-shadow:
     }
 
     const hw = w / 2, hh = h / 2;
+    // no ring when the bezel reaches the middle: it would draw a line straight across
+    const room = Math.min(1, Math.max(0, (Math.min(hw, hh) - b - 2) / 6));
     for (let y = 0; y < Math.ceil(ch / 2); y++) {
       for (let x = 0; x < Math.ceil(cw / 2); x++) {
         const px = hw - (x + 0.5) / res, py = hh - (y + 0.5) / res; // from centre
@@ -409,16 +416,16 @@ box-shadow:
         // Top-left quadrant: outward normal is (-nx,-ny), so inward is (+nx,+ny).
         const dx = nx * m * 127, dy = ny * m * 127;
         const ring = rimOn && dist >= 0 && dist < ew ? edge * Math.pow(1 - dist / ew, 2.2) : 0;
-        const inner = rimOn ? ringStr * Math.max(0, 1 - Math.abs(dist - b) / 1.5) : 0;   // where the bezel ends
-        const u = Math.hypot(nx, ny) || 1, ux = nx / u, uy = ny / u;
-        for (const [X, Y, sx, sy] of [[x, y, 1, 1], [cw - 1 - x, y, -1, 1],
-        [x, ch - 1 - y, 1, -1], [cw - 1 - x, ch - 1 - y, -1, -1]]) {
+        const inner = rimOn ? ringStr * room * Math.max(0, 1 - Math.abs(dist - b) / 1.5) : 0;   // where the bezel ends
+        for (let q = 0; q < 4; q++) {   // nx, ny are already unit length
+          const sx = q & 1 ? -1 : 1, sy = q & 2 ? -1 : 1;
+          const X = q & 1 ? cw - 1 - x : x, Y = q & 2 ? ch - 1 - y : y;
           const i = (Y * cw + X) * 4;
           d[i] = 128 + sx * dx; d[i + 1] = 128 + sy * dy; d[i + 2] = 255 * inner; d[i + 3] = 255;   // B: inner ring (unused by the bend)
           if (rimOn) {
-            const diag = sx * ux + sy * uy;
-            rd[i] = 255 * ring * ux * ux;
-            rd[i + 1] = 255 * ring * uy * uy;
+            const diag = sx * nx + sy * ny;
+            rd[i] = 255 * ring * nx * nx;
+            rd[i + 1] = 255 * ring * ny * ny;
             rd[i + 2] = 255 * ring * diag * diag / 2;
             rd[i + 3] = 255;
           }
@@ -518,6 +525,7 @@ box-shadow:
     if (lite) o.spectrum = 0;   // 1 displacement pass instead of 3
     item.adaptive = o.adaptive;
     item.animate = o.animate;
+    item.squish = o.squish;
     // let a finger drag the glass instead of scrolling the page (scrollers keep scrolling)
     const scrolls = node.scrollWidth > node.clientWidth + 1;
     s.touchAction = o.animate && !scrolls ? (node.offsetHeight > 120 ? 'pan-y' : 'none') : '';
@@ -525,11 +533,16 @@ box-shadow:
     if (!o.adaptive) delete node.dataset.glassOver;
     paintLight(node);
     s.setProperty('--lg-rim', o.rim + 'px');
+    // the black rim needs about 0.8 device px to show on 1x desktop screens
+    s.setProperty('--lg-drim', (o.rim && Math.max(o.rim, 0.8 / devicePixelRatio)) + 'px');
     const put = (p, v) => v == null ? s.removeProperty(p) : s.setProperty(p, v);
     put('--lg-tint', o.tint);                                   // null = theme decides (CSS)
     put('--lg-op', o.opacity == null ? null : o.opacity * 100 + '%');
     s.setProperty('--lg-dark', o.dark);
     s.setProperty('--lg-spread', o.spread + 'px');
+    s.setProperty('--lg-boost', o.glow);
+    const arc = Math.cos(Math.min(85, Math.max(30, o.darkArc)) * Math.PI / 180);
+    s.setProperty('--lg-k', (arc / (1 - arc)).toFixed(3));
     s.setProperty('--lg-line', o.ink);   // hairline strength (--lg-ink stays the text colour)
     s.setProperty('--lg-sat', o.saturate);
     put('--lg-bright', o.brightness);   // null = theme decides (CSS)
@@ -652,7 +665,7 @@ box-shadow:
     if (!d) {
       // keep any CSS translate of your own (e.g. translate: 0 -50% for centring)
       const [bx = '0px', by = '0px'] = getComputedStyle(node).translate.replace('none', '').split(/ (?![^(]*\))/).filter(Boolean);
-      d = { bx, by, p: [0, 0, 1, 1], v: [0, 0, 0, 0], to: [0, 0, 1, 1] };
+      d = { bx, by, p: [0, 0, 1, 1], v: [0, 0, 0, 0], to: [0, 0, 1, 1], sx: 1, z: 1 };
       drops.set(node, d);
     }
     if (!dropFrame) { dropTime = performance.now(); dropFrame = requestAnimationFrame(tick); }
@@ -662,28 +675,42 @@ box-shadow:
   function rest(node) {
     if (!drops.delete(node)) return;
     node.style.translate = node.style.scale = '';
+    node.style.removeProperty('--lg-press');
     if (held?.node === node) held = null;
   }
 
   function tick(now) {
-    const dt = Math.max(0, Math.min((now - dropTime) / 1000, 0.032));
+    const dt = Math.max(0, Math.min((now - dropTime) / 1000, 0.1));
+    const steps = Math.max(1, Math.ceil(dt / 0.016)), h = dt / steps;
     dropTime = now;
     drops.forEach((d, node) => {
-      let moving = held?.node === node;
+      if (d.release && now >= d.until) {   // a quick tap still gets its full swell first
+        d.release = false;
+        d.to = [0, 0, 1, 1];
+        wobble(d, 3.6 * d.z);
+      }
+      let moving = held?.node === node || d.release;
       for (let i = 0; i < 4; i++) {   // under-damped spring = the liquid wobble
-        d.v[i] += (380 * (d.to[i] - d.p[i]) - 17 * d.v[i]) * dt;
-        d.p[i] += d.v[i] * dt;
+        const k = d.jelly ? JELLY_K[i] : 380, c = d.jelly ? JELLY_C[i] : 17;
+        for (let n = 0; n < steps; n++) {
+          d.v[i] += (k * (d.to[i] - d.p[i]) - c * d.v[i]) * h;
+          d.p[i] += d.v[i] * h;
+        }
         const eps = i < 2 ? 0.1 : 0.002;
         if (Math.abs(d.v[i]) > eps * 10 || Math.abs(d.to[i] - d.p[i]) > eps) moving = true;
       }
       if (!moving || !node.isConnected) return rest(node);
       node.style.translate = `calc(${d.bx} + ${d.p[0]}px) calc(${d.by} + ${d.p[1]}px)`;
       node.style.scale = `${d.p[2]} ${d.p[3]}`;
+      const press = d.sx > 1 ? Math.min(1, Math.max(0, (d.p[2] - 1) / (d.sx - 1))) : 0;
+      node.style.setProperty('--lg-press', press.toFixed(2));
     });
     dropFrame = drops.size ? requestAnimationFrame(tick) : 0;
   }
 
-  const wobble = d => { d.v[2] += 2.4; d.v[3] -= 2.4; };
+  const wobble = (d, kick = 2.4) => { d.v[2] += kick; d.v[3] -= kick; };
+  // tap jelly: x and y run at different speeds, so it blubs instead of just zooming
+  const JELLY_K = [380, 380, 430, 300], JELLY_C = [17, 17, 13, 11];
   const grow = node => Math.max(node.offsetWidth, node.offsetHeight) > 120 ? 1.03 : 1.1;
 
   addEventListener('pointerdown', e => {
@@ -691,14 +718,25 @@ box-shadow:
     if (e.target.closest?.('input,textarea,select,[role=slider]')) return;
     const node = findDrop(e.target);
     if (!node) return;
-    const d = dropFor(node), g = grow(node);
-    d.to = [0, 0, g, g];
-    held = { node, id: e.pointerId, x: e.clientX, y: e.clientY };
+    const d = dropFor(node), q = items.get(node).squish;
+    const w = node.offsetWidth, h = node.offsetHeight;
+    d.sx = 1 + Math.min(0.18, 20 / w) * q;
+    d.z = Math.min(1, Math.max(0.3, 200 / Math.max(w, h))) * q;   // big cards wobble less
+    d.jelly = true;
+    d.release = false;
+    d.until = performance.now() + 130;
+    d.to = [0, 0, d.sx, 1 + Math.min(0.18, 9 / h) * q];
+    wobble(d, 1.4 * d.z);   // instant squash on contact
+    held = { node, id: e.pointerId, x: e.clientX, y: e.clientY, drag: false };
   }, passive);
 
   addEventListener('pointermove', e => {
     if (!held || e.pointerId !== held.id) return;
+    // ignore finger jitter, so a tap stays a tap
+    if (!held.drag && Math.hypot(e.clientX - held.x, e.clientY - held.y) < 6) return;
+    held.drag = true;
     const d = dropFor(held.node), g = grow(held.node), limit = 14;
+    d.jelly = false;   // drag keeps the original spring
     const x = limit * Math.tanh((e.clientX - held.x) / 60);   // rubber band
     const y = limit * Math.tanh((e.clientY - held.y) / 60);
     const ax = Math.abs(x) / limit, ay = Math.abs(y) / limit;
@@ -708,8 +746,8 @@ box-shadow:
   const letGo = e => {
     if (!held || e.pointerId !== held.id) return;
     const d = dropFor(held.node);
-    d.to = [0, 0, 1, 1];
-    wobble(d);
+    if (held.drag) { d.to = [0, 0, 1, 1]; wobble(d); }
+    else d.release = true;
     held = null;
   };
   addEventListener('pointerup', letGo, passive);
@@ -718,12 +756,12 @@ box-shadow:
   addEventListener('click', e => {   // keyboard activation has no pointer
     if (e.detail !== 0 || calm.matches) return;
     const node = findDrop(e.target);
-    if (node) wobble(dropFor(node));
+    if (node) { const d = dropFor(node); d.jelly = true; wobble(d, 3 * items.get(node).squish); }
   }, passive);
 
   const refresh = () => { items.forEach((_, node) => queue(node)); checkTones(); };
   window.Glass = {
-    apply, refresh, light, defaults, refracts, version: 'rim-orig-10',
+    apply, refresh, light, defaults, refracts, version: 'rim-orig-15',
     set(next) { Object.assign(defaults, next); refresh(); }
   };
 
