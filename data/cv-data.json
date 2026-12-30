@@ -1,0 +1,133 @@
+{
+  "name": "YE WONT AUNG",
+  "fullName": "Ye Wont Aung",
+  "role": "Full-Stack Developer | AI & Machine Learning",
+  "phones": [
+    "+959 269 102 492",
+    "+959 955 497 866"
+  ],
+  "email": "yewontaung798@gmail.com",
+  "links": [
+    {
+      "label": "Portfolio",
+      "icon": "web",
+      "url": "https://yewontaung.github.io/",
+      "text": "yewontaung.github.io"
+    },
+    {
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/yewontaung",
+      "text": "github.com/yewontaung"
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "url": "https://www.linkedin.com/in/ye-wont-aung-40533b432",
+      "text": "linkedin.com/in/ye-wont-aung-40533b432"
+    },
+    {
+      "label": "Telegram",
+      "icon": "telegram",
+      "url": "https://t.me/yewontaung",
+      "text": "t.me/yewontaung"
+    }
+  ],
+  "photo": {
+    "src": "assets/hero.webp",
+    "fallback": "assets/hero-placeholder.svg"
+  },
+  "summary": [
+    "I'm a final-year Computer Science student who enjoys turning real problems into software that people can actually use.",
+    "I'm passionate about intelligent applications, and I like building smart web platforms, safety tools and systems that connect people.",
+    "I'm eager to learn and take on new challenges, and I look forward to joining a team where I can contribute and keep growing."
+  ],
+  "education": {
+    "school": "University of Computer Studies, Yangon (UCSY)",
+    "degree": "B.C.Sc. · Computer Science",
+    "major": "Major in Knowledge Engineering",
+    "years": "2019 – Present",
+    "level": "Final Year",
+    "semester": "Sem 9",
+    "cgpa": "3.79",
+    "logo": {
+      "src": "https://upload.wikimedia.org/wikipedia/en/9/9c/UCSY_Logo.jpg",
+      "fallback": "assets/ucsy-logo.png",
+      "alt": "UCSY Logo"
+    },
+    "coursework": [
+      "Data Structures & Algorithms",
+      "Programming Fundamentals",
+      "Distributed Systems & Networking",
+      "IoT & AIoT Projects",
+      "Web App Development"
+    ]
+  },
+  "skills": [
+    {
+      "category": "Backend & APIs",
+      "items": "Java & Java EE, Spring Boot, Python, FastAPI, Django, RESTful APIs (also Laravel, NestJS)"
+    },
+    {
+      "category": "Frontend & Data",
+      "items": "React.js, Next.js, TypeScript, MySQL, JavaFX"
+    },
+    {
+      "category": "Networking & Systems",
+      "items": "Distributed Systems, LAN Client-Server, JavaRMI, IoT / AIoT, Docker (Learning), React Native (Learning)"
+    },
+    {
+      "category": "AI & Dev Tools",
+      "items": "NLP Pipelines (Intent & NER), Streamlit, Antigravity (VS Code), Codex CLI, Claude, Git"
+    }
+  ],
+  "projects": [
+    {
+      "id": "atcm",
+      "title": "ATCM Banking NLU Model",
+      "bullets": [
+        "Built a custom data cleaning and preprocessing pipeline for banking domain text queries.",
+        "Fine-tuned a pretrained language model for Intent Classification and Named Entity Recognition (NER).",
+        "Created an interactive Streamlit web UI to inspect model metrics and demonstrate real-time inference."
+      ],
+      "tech": "Python, Pretrained NLP Model, Streamlit"
+    },
+    {
+      "id": "travella",
+      "title": "Travella — Travel Booking Platform",
+      "bullets": [
+        "Developed a full-stack web application to explore curated travel packages and book tickets online.",
+        "Implemented a human-confirmed payment verification workflow for secure booking approval.",
+        "Designed database schemas for packages and reservations."
+      ],
+      "tech": "Python, Django, Channels, Bootstrap, SQLite"
+    },
+    {
+      "id": "4safe",
+      "title": "4Safe — Women Safety Mobile App",
+      "bullets": [
+        "Engineered a mobile safety app that detects unusual device motion to trigger automated SOS alerts.",
+        "Integrated real-time GPS location sharing to emergency contacts whenever online connectivity is detected.",
+        "Designed lightweight background monitoring for fast, reliable emergency response."
+      ],
+      "tech": "React Native, Expo, TypeScript, Expo Notifications"
+    },
+    {
+      "id": "p2p",
+      "title": "Distributed P2P Voting Platform",
+      "bullets": [
+        "Architected a peer-to-peer voting system operating as a distributed application over a Local Area Network (LAN).",
+        "Implemented remote object communication and vote synchronization across nodes using JavaRMI and Spring.",
+        "Built an intuitive desktop user interface with JavaFX for casting and monitoring LAN votes."
+      ],
+      "tech": "Java, JavaFX, JavaRMI, Spring, LAN Networking"
+    }
+  ],
+  "moreProjects": {
+    "label": "More projects & case studies:",
+    "url": "projects.html",
+    "fullUrl": "https://yewontaung.github.io/projects.html",
+    "text": "yewontaung.github.io/projects.html"
+  },
+  "docxFileName": "Ye_Wont_Aung_CV.docx"
+}

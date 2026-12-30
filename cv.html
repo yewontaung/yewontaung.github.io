@@ -1043,79 +1043,22 @@
           <!-- 1. HERO -->
           <header class="hero">
             <div class="hero-left">
-              <h1 class="hero-name">YE WONT AUNG</h1>
-              <div class="hero-role">Full-Stack Developer &nbsp;|&nbsp; AI &amp; Machine Learning</div>
-
-              <div class="contact-row">
-                <span class="contact-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path
-                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                  </svg>
-                  +959 269 102 492 &nbsp;/&nbsp; +959 955 497 866
-                </span>
-                <a class="contact-item" href="mailto:yewontaung798@gmail.com">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="2" y="4" width="20" height="16" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                  yewontaung798@gmail.com
-                </a>
-              </div>
-
-              <div class="links-grid">
-                <a class="link-pill" href="https://yewontaung.github.io/">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10" />
-                    <path
-                      d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  </svg>
-                  yewontaung.github.io
-                </a>
-                <a class="link-pill" href="https://github.com/yewontaung">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path
-                      d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-                    <path d="M9 18c-4.51 2-5-2-7-2" />
-                  </svg>
-                  github.com/yewontaung
-                </a>
-                <a class="link-pill" href="https://www.linkedin.com/in/ye-wont-aung-40533b432">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect x="2" y="9" width="4" height="12" />
-                    <circle cx="4" cy="4" r="2" />
-                  </svg>
-                  linkedin.com/in/ye-wont-aung-40533b432
-                </a>
-                <a class="link-pill" href="https://t.me/yewontaung">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m22 2-7 20-4-9-9-4Z" />
-                    <path d="M22 2 11 13" />
-                  </svg>
-                  t.me/yewontaung
-                </a>
-              </div>
+              <h1 class="hero-name" id="cvName"></h1>
+              <div class="hero-role" id="cvRole"></div>
+              <div class="contact-row" id="cvContacts"></div>
+              <div class="links-grid" id="cvLinks"></div>
             </div>
 
             <label class="photo-label" title="Click to upload a different photo">
               <input type="file" id="photoInput" accept="image/*" style="display:none" />
-              <img id="photoPreview" src="assets/hero.webp" alt="Ye Wont Aung"
-                onerror="this.onerror=null; this.src='assets/hero-placeholder.svg'" />
+              <img id="photoPreview" alt="" />
             </label>
           </header>
 
           <!-- 2. SUMMARY -->
           <section>
             <div class="sec-title">Summary</div>
-            <ul class="summary-list">
-              <li><strong>Backend &amp; Full-Stack:</strong> Build backend APIs and full-stack web apps using Java,
-                Spring Boot, Python (FastAPI/Django), React/Next.js, and MySQL.</li>
-              <li><strong>AI &amp; Machine Learning:</strong> Develop NLP data pipelines, fine-tune Intent/NER models
-                with Streamlit demos, and accelerate workflows via AI agents.</li>
-              <li><strong>Networking &amp; Systems:</strong> Engineered LAN-based peer-to-peer distributed systems
-                (JavaRMI, JavaFX) alongside IoT/AIoT academic projects.</li>
-            </ul>
+            <ul class="summary-list" id="cvSummary"></ul>
           </section>
 
           <!-- 3. EDUCATION CARD -->
@@ -1126,114 +1069,36 @@
                 <div class="edu-left">
                   <label class="ucsy-logo-label" title="Click to swap UCSY logo">
                     <input type="file" id="logoInput" accept="image/*" style="display:none" />
-                    <img id="logoPreview" src="https://upload.wikimedia.org/wikipedia/en/9/9c/UCSY_Logo.jpg"
-                      referrerpolicy="no-referrer" alt="UCSY Logo"
-                      onerror="this.onerror=null; this.src='assets/ucsy-logo.png'" />
+                    <img id="logoPreview" referrerpolicy="no-referrer" alt="" />
                   </label>
                   <div>
-                    <div class="edu-school">University of Computer Studies, Yangon (UCSY)</div>
-                    <div class="edu-degree">B.C.Sc. · Computer Science — <strong>Major in Knowledge Engineering</strong>
-                    </div>
-                    <div class="edu-minimal">2019 – Present · Final Year (Sem 9)</div>
+                    <div class="edu-school" id="cvSchool"></div>
+                    <div class="edu-degree" id="cvDegree"></div>
+                    <div class="edu-minimal" id="cvPeriod"></div>
                   </div>
                 </div>
 
                 <div class="cgpa-callout">
                   <span class="cgpa-label">CGPA</span>
-                  <span class="cgpa-value">3.79</span>
+                  <span class="cgpa-value" id="cvCgpa"></span>
                 </div>
               </div>
 
-              <div class="edu-tags">
-                <span class="edu-tag">Data Structures &amp; Algorithms</span>
-                <span class="edu-tag">Programming Fundamentals</span>
-                <span class="edu-tag">Distributed Systems &amp; Networking</span>
-                <span class="edu-tag">IoT &amp; AIoT Projects</span>
-                <span class="edu-tag">Web App Development</span>
-              </div>
+              <div class="edu-tags" id="cvCoursework"></div>
             </div>
           </section>
 
           <!-- 4. TECHNICAL SKILLS -->
           <section>
             <div class="sec-title">Technical Skills</div>
-            <div class="skills-grid">
-              <div class="skill-cat">Backend &amp; APIs</div>
-              <div class="skill-items">Java &amp; Java EE, Spring Boot, Python, FastAPI, Django, RESTful APIs (also
-                Laravel, NestJS)</div>
-
-              <div class="skill-cat">Frontend &amp; Data</div>
-              <div class="skill-items">React.js, Next.js, TypeScript, MySQL, JavaFX</div>
-
-              <div class="skill-cat">Networking &amp; Systems</div>
-              <div class="skill-items">Distributed Systems, LAN Client-Server, JavaRMI, IoT / AIoT, Docker (Learning),
-                React Native (Learning)</div>
-
-              <div class="skill-cat">AI &amp; Dev Tools</div>
-              <div class="skill-items">NLP Pipelines (Intent &amp; NER), Streamlit, Antigravity (VS Code), Codex CLI,
-                Claude, Git</div>
-            </div>
+            <div class="skills-grid" id="cvSkills"></div>
           </section>
 
           <!-- 5. PROJECTS -->
           <section>
             <div class="sec-title">Academic &amp; Personal Projects</div>
-            <div class="projects-grid">
-
-              <article class="project-item p-atcm">
-                <div class="project-title">ATCM Banking NLU Model</div>
-                <ul class="project-bullets">
-                  <li>Built a custom data cleaning and preprocessing pipeline for banking domain text queries.</li>
-                  <li>Fine-tuned a pretrained language model for Intent Classification and Named Entity Recognition
-                    (NER).</li>
-                  <li>Created an interactive Streamlit web UI to inspect model metrics and demonstrate real-time
-                    inference.</li>
-                </ul>
-                <div class="project-tech"><strong>Tech:</strong> Python, Pretrained NLP Model, Streamlit</div>
-              </article>
-
-              <article class="project-item p-travella">
-                <div class="project-title">Travella — Travel Booking Platform</div>
-                <ul class="project-bullets">
-                  <li>Developed a full-stack web application to explore curated travel packages and book tickets online.
-                  </li>
-                  <li>Implemented a human-confirmed payment verification workflow for secure booking approval.</li>
-                  <li>Built structured REST API endpoints and database schemas for packages and reservations.</li>
-                </ul>
-                <div class="project-tech"><strong>Tech:</strong> Python, Django, Channels, Bootstrap, SQLite</div>
-              </article>
-
-              <article class="project-item p-4safe">
-                <div class="project-title">4Safe — Women Safety Mobile App</div>
-                <ul class="project-bullets">
-                  <li>Engineered a mobile safety app that detects unusual device motion to trigger automated SOS alerts.
-                  </li>
-                  <li>Integrated real-time GPS location sharing to emergency contacts whenever online connectivity is
-                    detected.</li>
-                  <li>Designed lightweight background monitoring for fast, reliable emergency response.</li>
-                </ul>
-                <div class="project-tech"><strong>Tech:</strong> React Native, Expo, TypeScript, Expo Notifications
-                </div>
-              </article>
-
-              <article class="project-item p-p2p">
-                <div class="project-title">Distributed P2P Voting Platform</div>
-                <ul class="project-bullets">
-                  <li>Architected a peer-to-peer voting system operating as a distributed application over a Local Area
-                    Network (LAN).</li>
-                  <li>Implemented remote object communication and vote synchronization across nodes using JavaRMI and
-                    Spring.</li>
-                  <li>Built an intuitive desktop user interface with JavaFX for casting and monitoring LAN votes.</li>
-                </ul>
-                <div class="project-tech"><strong>Tech:</strong> Java, JavaFX, JavaRMI, Spring, LAN Networking</div>
-              </article>
-
-            </div>
-
-            <div class="projects-more">
-              <span>More projects &amp; case studies:</span>
-              <a href="projects.html">yewontaung.github.io/projects.html</a>
-            </div>
+            <div class="projects-grid" id="cvProjects"></div>
+            <div class="projects-more" id="cvMore"></div>
           </section>
 
         </div>
@@ -1242,9 +1107,62 @@
   </div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
       let uploadedPhotoBytes = null;
       let uploadedLogoBytes = null;
+
+      /* CV CONTENT: rendered from cv-data.json */
+      let cv = null;
+      const icons = {
+        "phone": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z\" /></svg>",
+        "email": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" /><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" /></svg>",
+        "web": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\" /></svg>",
+        "github": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4\" /><path d=\"M9 18c-4.51 2-5-2-7-2\" /></svg>",
+        "linkedin": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z\" /><rect x=\"2\" y=\"9\" width=\"4\" height=\"12\" /><circle cx=\"4\" cy=\"4\" r=\"2\" /></svg>",
+        "telegram": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m22 2-7 20-4-9-9-4Z\" /><path d=\"M22 2 11 13\" /></svg>"
+      };
+      const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const fill = (id, html) => { document.getElementById(id).innerHTML = html; };
+      const setImage = (id, img, alt) => {
+        const el = document.getElementById(id);
+        el.alt = alt;
+        el.onerror = () => { el.onerror = null; el.src = img.fallback; };
+        el.src = img.src;
+      };
+
+      function renderCv() {
+        const edu = cv.education, more = cv.moreProjects;
+        fill('cvName', esc(cv.name));
+        fill('cvRole', esc(cv.role).replace(/ \| /g, ' &nbsp;|&nbsp; '));
+        fill('cvContacts',
+          `<span class="contact-item">${icons.phone}${cv.phones.map(esc).join(' &nbsp;/&nbsp; ')}</span>` +
+          `<a class="contact-item" href="mailto:${esc(cv.email)}">${icons.email}${esc(cv.email)}</a>`);
+        fill('cvLinks', cv.links.map(l => `<a class="link-pill" href="${esc(l.url)}">${icons[l.icon] || ''}${esc(l.text)}</a>`).join(''));
+        fill('cvSummary', cv.summary.map(t => `<li>${esc(t)}</li>`).join(''));
+        fill('cvSchool', esc(edu.school));
+        fill('cvDegree', `${esc(edu.degree)} — <strong>${esc(edu.major)}</strong>`);
+        fill('cvPeriod', esc(`${edu.years} · ${edu.level} (${edu.semester})`));
+        fill('cvCgpa', esc(edu.cgpa));
+        fill('cvCoursework', edu.coursework.map(t => `<span class="edu-tag">${esc(t)}</span>`).join(''));
+        fill('cvSkills', cv.skills.map(s => `<div class="skill-cat">${esc(s.category)}</div><div class="skill-items">${esc(s.items)}</div>`).join(''));
+        fill('cvProjects', cv.projects.map(p => `<article class="project-item p-${esc(p.id)}">
+          <div class="project-title">${esc(p.title)}</div>
+          <ul class="project-bullets">${p.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+          <div class="project-tech"><strong>Tech:</strong> ${esc(p.tech)}</div>
+        </article>`).join(''));
+        fill('cvMore', `<span>${esc(more.label)}</span><a href="${esc(more.url)}">${esc(more.text)}</a>`);
+        setImage('photoPreview', cv.photo, cv.fullName);
+        setImage('logoPreview', edu.logo, edu.logo.alt);
+      }
+      try {
+        const res = await fetch('/data/cv-data.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        cv = await res.json();
+        renderCv();
+      } catch (err) {
+        console.error('Could not load cv-data.json', err);
+        fill('cvSummary', '<li>Could not load cv-data.json. Open this page through a web server and check that the JSON is valid.</li>');
+      }
 
       const themes = {
         clean: { bg: '#ffffff', ink: '#0f172a', body: '#334155', muted: '#64748b', accent: '#9f1239', card: '#f8fafc' },
@@ -1606,8 +1524,8 @@
           Math.round(parseInt(bgHex.slice(i, i + 2), 16) * .78 + [100, 116, 139][n] * .22)
             .toString(16).padStart(2, '0')).join('').toUpperCase();
 
-        const photoBytes = uploadedPhotoBytes || await fetchAssetBytes('assets/hero.webp');
-        const logoBytes = uploadedLogoBytes || await fetchAssetBytes('assets/ucsy-logo.png');
+        const photoBytes = uploadedPhotoBytes || await fetchAssetBytes(cv.photo.src);
+        const logoBytes = uploadedLogoBytes || await fetchAssetBytes(cv.education.logo.fallback);
 
         if (!window.docx) {
           await new Promise((ok, fail) => {
@@ -1626,27 +1544,10 @@
         const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
         const lightLine = { style: BorderStyle.SINGLE, size: 4, color: lineHex };
 
-        const roleTitle = "Full-Stack Developer | AI & Machine Learning";
-
-        const summaryBullets = [
-          ["Backend & Full-Stack: ", "Build backend APIs and full-stack web apps using Java, Spring Boot, Python (FastAPI/Django), React/Next.js, and MySQL."],
-          ["AI & Machine Learning: ", "Develop NLP data pipelines, fine-tune Intent/NER models with Streamlit demos, and accelerate workflows via AI agents."],
-          ["Networking & Systems: ", "Engineered LAN-based peer-to-peer distributed systems (JavaRMI, JavaFX) alongside IoT/AIoT academic projects."]
-        ];
-
-        const skillRows = [
-          ["Backend & APIs", "Java & Java EE, Spring Boot, Python, FastAPI, Django, RESTful APIs (also Laravel, NestJS)"],
-          ["Frontend & Data", "React.js, Next.js, TypeScript, MySQL, JavaFX"],
-          ["Networking & Systems", "Distributed Systems, LAN Client-Server, JavaRMI, IoT / AIoT, Docker (Learning), React Native (Learning)"],
-          ["AI & Dev Tools", "NLP Pipelines (Intent & NER), Streamlit, Antigravity (VS Code), Codex CLI, Claude, Git"]
-        ];
-
-        const projects = [
-          { title: "ATCM Banking NLU Model", bullets: ["Built a custom data cleaning and preprocessing pipeline for banking domain text queries.", "Fine-tuned a pretrained language model for Intent Classification and Named Entity Recognition (NER).", "Created an interactive Streamlit web UI to inspect model metrics and demonstrate real-time inference."], tech: "Python, Pretrained NLP Model, Streamlit" },
-          { title: "Travella — Travel Booking Platform", bullets: ["Developed a full-stack web application to explore curated travel packages and book tickets online.", "Implemented a human-confirmed payment verification workflow for secure booking approval.", "Built structured REST API endpoints and database schemas for packages and reservations."], tech: "Python, Django, Channels, Bootstrap, SQLite" },
-          { title: "4Safe — Women Safety Mobile App", bullets: ["Engineered a mobile safety app that detects unusual device motion to trigger automated SOS alerts.", "Integrated real-time GPS location sharing to emergency contacts whenever online connectivity is detected.", "Designed lightweight background monitoring for fast, reliable emergency response."], tech: "React Native, Expo, TypeScript, Expo Notifications" },
-          { title: "Distributed P2P Voting Platform", bullets: ["Architected a peer-to-peer voting system operating as a distributed application over a Local Area Network (LAN).", "Implemented remote object communication and vote synchronization across nodes using JavaRMI and Spring.", "Built an intuitive desktop user interface with JavaFX for casting and monitoring LAN votes."], tech: "Java, JavaFX, JavaRMI, Spring, LAN Networking" }
-        ];
+        const skillRows = cv.skills.map(s => [s.category, s.items]);
+        const projects = cv.projects;
+        const edu = cv.education;
+        const pairs = list => list.reduce((out, item, i) => (i % 2 ? out[out.length - 1].push(item) : out.push([item]), out), []);
 
         function secHeading(text) {
           return new Paragraph({
@@ -1683,26 +1584,18 @@
         const link = (url, label, size) => new ExternalHyperlink({ link: url, children: [text(label, size, accentHex)] });
 
         const heroLeftChildren = [
-          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: "YE WONT AUNG", bold: true, size: 42, color: inkHex, font: selectedFont })] }),
-          new Paragraph({ spacing: { after: 70 }, children: [new TextRun({ text: roleTitle, bold: true, size: 21, color: accentHex, font: selectedFont })] }),
+          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: cv.name, bold: true, size: 42, color: inkHex, font: selectedFont })] }),
+          new Paragraph({ spacing: { after: 70 }, children: [new TextRun({ text: cv.role, bold: true, size: 21, color: accentHex, font: selectedFont })] }),
           new Paragraph({
             spacing: { after: 40 }, children: [
-              text("Phone: +959 269 102 492 / +959 955 497 866   |   Email: ", 18, bodyHex),
-              link("mailto:yewontaung798@gmail.com", "yewontaung798@gmail.com", 18)
+              text(`Phone: ${cv.phones.join(' / ')}   |   Email: `, 18, bodyHex),
+              link(`mailto:${cv.email}`, cv.email, 18)
             ]
           }),
-          new Paragraph({
-            spacing: { after: 30 }, children: [
-              text("Portfolio: ", 17), link("https://yewontaung.github.io/", "yewontaung.github.io", 17),
-              text("   •   GitHub: ", 17), link("https://github.com/yewontaung", "github.com/yewontaung", 17)
-            ]
-          }),
-          new Paragraph({
-            children: [
-              text("LinkedIn: ", 17), link("https://www.linkedin.com/in/ye-wont-aung-40533b432", "linkedin.com/in/ye-wont-aung-40533b432", 17),
-              text("   •   Telegram: ", 17), link("https://t.me/yewontaung", "t.me/yewontaung", 17)
-            ]
-          })
+          ...pairs(cv.links).map((row, i, rows) => new Paragraph({
+            ...(i < rows.length - 1 ? { spacing: { after: 30 } } : {}),
+            children: row.flatMap((l, n) => [text(`${n ? '   •   ' : ''}${l.label}: `, 17), link(l.url, l.text, 17)])
+          }))
         ];
 
         const headerRowCells = [
@@ -1727,8 +1620,8 @@
 
         const eduCardChildren = [];
         const eduHeaderLine = [
-          new TextRun({ text: "University of Computer Studies, Yangon (UCSY)   ", bold: true, size: 20, color: inkHex, font: selectedFont }),
-          new TextRun({ text: "[CGPA: 3.79]", bold: true, size: 18.5, color: accentHex, font: selectedFont })
+          new TextRun({ text: `${edu.school}   `, bold: true, size: 20, color: inkHex, font: selectedFont }),
+          new TextRun({ text: `[CGPA: ${edu.cgpa}]`, bold: true, size: 18.5, color: accentHex, font: selectedFont })
         ];
 
         if (logoBytes) {
@@ -1750,9 +1643,9 @@
           new Paragraph({
             spacing: { after: 30 },
             children: [
-              new TextRun({ text: "B.C.Sc. · Computer Science — ", size: 18, color: bodyHex, font: selectedFont }),
-              new TextRun({ text: "Major in Knowledge Engineering", bold: true, size: 18, color: inkHex, font: selectedFont }),
-              new TextRun({ text: "   (2019 – Present · Final Year, Sem 9)", size: 16, color: mutedHex, font: selectedFont })
+              new TextRun({ text: `${edu.degree} — `, size: 18, color: bodyHex, font: selectedFont }),
+              new TextRun({ text: edu.major, bold: true, size: 18, color: inkHex, font: selectedFont }),
+              new TextRun({ text: `   (${edu.years} · ${edu.level}, ${edu.semester})`, size: 16, color: mutedHex, font: selectedFont })
             ]
           }),
           new Paragraph({
@@ -1760,7 +1653,7 @@
             border: { top: lightLine },
             children: [
               new TextRun({
-                text: "Focus & Coursework: Data Structures & Algorithms · Programming Fundamentals · Distributed Systems & Networking · IoT & AIoT Projects · Web App Development",
+                text: `Focus & Coursework: ${edu.coursework.join(' · ')}`,
                 size: 16.5, color: bodyHex, font: selectedFont
               })
             ]
@@ -1780,13 +1673,12 @@
               new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, columnWidths: photoBytes ? [8370, 1836] : [10206], rows: [new TableRow({ children: headerRowCells })] }),
 
               secHeading("Summary"),
-              ...summaryBullets.map(function (pair) {
+              ...cv.summary.map(function (line) {
                 return new Paragraph({
                   spacing: { after: 50 },
                   children: [
                     new TextRun({ text: "•  ", bold: true, color: accentHex, size: 18, font: selectedFont }),
-                    new TextRun({ text: pair[0], bold: true, color: inkHex, size: 18, font: selectedFont }),
-                    new TextRun({ text: pair[1], color: bodyHex, size: 18, font: selectedFont })
+                    new TextRun({ text: line, color: bodyHex, size: 18, font: selectedFont })
                   ]
                 });
               }),
@@ -1837,10 +1729,8 @@
               secHeading("Academic & Personal Projects"),
               new Table({
                 width: { size: 100, type: WidthType.PERCENTAGE },
-                rows: [
-                  new TableRow({ children: [makeProjectCell(projects[0], true), makeProjectCell(projects[1], true)] }),
-                  new TableRow({ children: [makeProjectCell(projects[2], false), makeProjectCell(projects[3], false)] })
-                ]
+                rows: pairs(projects).map((row, i, rows) =>
+                  new TableRow({ children: row.map(p => makeProjectCell(p, i < rows.length - 1)) }))
               }),
 
               new Paragraph({
@@ -1848,8 +1738,8 @@
                 spacing: { before: 90 },
                 border: { top: lightLine },
                 children: [
-                  new TextRun({ text: "More projects & case studies: ", size: 17, color: mutedHex, font: selectedFont }),
-                  link("https://yewontaung.github.io/projects.html", "yewontaung.github.io/projects.html", 17)
+                  new TextRun({ text: `${cv.moreProjects.label} `, size: 17, color: mutedHex, font: selectedFont }),
+                  link(cv.moreProjects.fullUrl, cv.moreProjects.text, 17)
                 ]
               })
             ]
@@ -1860,7 +1750,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'Ye_Wont_Aung_CV.docx';
+        a.download = cv.docxFileName;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
