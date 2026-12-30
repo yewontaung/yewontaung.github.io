@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script>
+    /* iOS zooms into inputs under 16px. This stops that there only; pinch zoom still works on iOS. */
+    if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+      document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
+  </script>
+  <meta name="description" content="Fill in a form and get a clean one-page A4 CV. Save as PDF or DOCX." />
+  <title>CV Maker</title>
+  <link rel="icon" href="assets/favicon.svg" />
+
+  <!-- Portfolio theme & glass (the page also works without them) -->
+  <script src="js/theme.js"></script>
+  <script src="js/glass.js" defer></script>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/nav.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --cv-font: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      --cv-bg: #ffffff;
+      --cv-ink: #0f172a;
+      --cv-body: #334155;
+      --cv-muted: #64748b;
+      --cv-accent: #9f1239;
+      --cv-card-bg: #f8fafc;
+      --cv-line: rgba(100, 116, 139, .22);
+
+      /* the portfolio's own tokens from base.css */
+      --ui-ink: var(--text, #1f1918);
+      --ui-muted: var(--muted, #6e625f);
+      --ui-accent: var(--accent, #c94c4c);
+      --ui-field: color-mix(in srgb, var(--surface, #fff) 70%, transparent);
+      --ui-line: var(--line-strong, rgb(31 25 24 / .18));
+    }
+
+    *, *::before, *::after { box-sizing: border-box }
+
+    /* :where() keeps these weak, so base.css wins when it is present */
+    :where(body) {
+      margin: 0;
+      min-height: 100dvh;
+      background: #eef1f6;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+
+    :where([data-theme="dark"] body) { background: #0b1120 }
+
+    :where(.bg-decor) {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(520px at 8% 12%, rgba(159, 18, 57, .18), transparent 70%),
+        radial-gradient(560px at 92% 30%, rgba(3, 105, 161, .16), transparent 70%),
+        radial-gradient(480px at 45% 100%, rgba(180, 83, 9, .14), transparent 70%);
+    }
+
+    body { padding: 0; color: var(--ui-ink) }
+
+    /* ===== NAVBAR: sizes and glass come from nav.css + glass.js ===== */
+    nav.nav--cv { z-index: 2600; align-items: center; pointer-events: none }
+    nav.nav--cv>* { pointer-events: auto }
+    nav.nav--cv .nav-pill { gap: 3px; max-width: none; padding: 0 8px }
+    nav.nav--cv .theme-glass { display: grid; place-items: center }
+    nav.nav--cv .tight, .narrow-only, .zoom-dock { display: none }
+
+    .home { display: block; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 1.5px solid var(--ui-line) }
+    .home img { width: 100%; height: 100%; object-fit: cover; object-position: top center }
+
+    .pill-sep { width: 1px; height: 16px; background: var(--ui-line); margin: 0 3px }
+
+    .nb {
+      height: 36px;
+      min-width: 34px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ui-ink);
+      font: 700 .82rem Inter, system-ui, sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .nb:hover, .nb[aria-expanded="true"] { background: color-mix(in srgb, var(--ui-accent) 14%, transparent) }
+
+    .nb svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .zoom-level { min-width: 52px; font-variant-numeric: tabular-nums }
+
+    /* ===== POPOVER CARDS (as in cv.html) ===== */
+    .pop {
+      position: fixed;
+      z-index: 3001;
+      max-height: calc(100dvh - 96px);
+      overflow: auto;
+      border-radius: 30px;
+      corner-shape: superellipse(2);
+      color: #1d1d1f;
+      font: 600 13px "Plus Jakarta Sans", system-ui, sans-serif;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px) scale(.7);
+      transform-origin: top right;
+      transition: opacity .18s, transform .34s cubic-bezier(.3, 1.3, .5, 1), visibility .34s;
+    }
+
+    .pop.open { opacity: 1; visibility: visible; transform: none }
+    #styleCard { width: 272px; padding: 18px }
+    #dlMenu { width: 208px; padding: 6px }
+    #styleCard h3 { margin: 14px 0 8px; font-size: 12px; opacity: .65 }
+    #styleCard h3:first-child { margin-top: 0 }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+
+    #styleCard .tile {
+      min-height: 38px;
+      border: 0;
+      border-radius: 19px;
+      background: rgb(0 0 0 / .06);
+      color: #1d1d1f;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #styleCard .tile[aria-pressed="true"] { background: #1f1918; color: #fff }
+
+    #styleCard .theme-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 42px; padding: 0 8px 0 16px }
+    .switch { touch-action: none; cursor: grab; width: 44px; height: 26px; padding: 3px; border-radius: 999px; background: rgb(0 0 0 / .2); transition: background .18s }
+    .switch i { display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: translate .25s cubic-bezier(.25, 1, .5, 1) }
+    .switch.is-dragging { cursor: grabbing }
+    .switch.is-dragging i { transition: none }
+    .theme-toggle[aria-checked="true"] .switch { background: var(--ui-accent) }
+    .theme-toggle[aria-checked="true"] .switch i { translate: 18px }
+
+    .swatches { display: flex; justify-content: space-between }
+
+    .swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgb(128 128 128 / .4);
+      background: radial-gradient(circle, var(--a) 0 9px, var(--b) 10px);
+      cursor: pointer;
+    }
+
+    .swatch[aria-pressed="true"] { outline: 2.5px solid #1f1918; outline-offset: 2px }
+
+    .item {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 24px;
+      background: transparent;
+      color: #1d1d1f;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .item:hover, .item:focus-visible { background: rgb(0 0 0 / .06) }
+    .item i { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; font: 800 8px system-ui; background: #0071e3; color: #fff }
+    .item i.doc { background: #8e8e93 }
+
+    /* Fallback when glass.js is missing */
+    html:not(.has-glassjs) [data-glass] {
+      background: color-mix(in srgb, var(--surface, #fff) 80%, transparent);
+      box-shadow: 0 4px 24px rgb(0 0 0 / .1);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    /* ===== WORKSPACE ===== */
+    .workspace {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(360px, 520px) minmax(0, 1fr);
+      gap: 18px;
+      height: 100dvh;
+      padding: 78px 18px 18px;
+    }
+
+    /* ===== FORM =====
+       Glass is for the floating controls only. The form is content, so each card is one
+       plain translucent material (0.6), with nothing glassy or outlined inside it. */
+    .editor { overflow-y: auto; padding: 6px 10px 40px; min-height: 0; scrollbar-width: thin; counter-reset: panel; overflow-anchor: none }
+
+    .editor {
+      --card: color-mix(in srgb, var(--surface, #fff) 60%, transparent);
+      --fill: color-mix(in srgb, var(--ui-ink) 5.5%, transparent);
+      --fill-strong: color-mix(in srgb, var(--ui-ink) 9%, transparent);
+      --hair: color-mix(in srgb, var(--ui-ink) 9%, transparent);
+    }
+    @supports (color: rgb(from red r g b / .6)) {
+      .editor { --card: rgb(from var(--surface, #fff) r g b / .6) }
+    }
+
+    .editor .panel {
+      counter-increment: panel;
+      margin: 0 0 10px;
+      padding: 0;
+      border: 0;
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 6px 20px rgb(0 0 0 / .05);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      backdrop-filter: blur(20px) saturate(1.4);
+    }
+
+    /* Dark: lift the card above the page (still 0.6) and give it a faint lit edge */
+    [data-theme="dark"] .editor {
+      --card: color-mix(in srgb, color-mix(in srgb, var(--surface, #1e293b) 80%, #fff) 60%, transparent);
+      --fill: rgb(255 255 255 / .08);
+      --fill-strong: rgb(255 255 255 / .14);
+      --hair: rgb(255 255 255 / .11);
+    }
+    [data-theme="dark"] .editor .panel { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 8px 24px rgb(0 0 0 / .3) }
+
+    .editor .acc-head { margin: 0; font: inherit }
+
+    .editor .acc-btn {
+      width: 100%;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 24px;
+      background: none;
+      color: var(--ui-ink);
+      font: 700 1rem "Plus Jakarta Sans", system-ui, sans-serif;
+      letter-spacing: -.02em;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* numbered like the portfolio's section heads */
+    .acc-btn::before {
+      content: counter(panel, decimal-leading-zero);
+      font: 600 .76rem ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ui-accent);
+    }
+
+    .acc-count { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ui-muted); font-variant-numeric: tabular-nums }
+
+    .acc-btn svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      fill: none;
+      stroke: var(--ui-muted);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: rotate .34s cubic-bezier(.25, 1, .5, 1);
+    }
+    .acc-btn>svg:first-child, .acc-btn>span:first-child+svg { margin-left: auto }
+    .acc-count+svg { margin-left: 0 }
+    .panel.open .acc-btn svg { rotate: 180deg }
+
+    .acc-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows .34s cubic-bezier(.25, 1, .5, 1), visibility .34s;
+    }
+    .acc-clip { min-height: 0; overflow: hidden }
+    .panel.open .acc-wrap { grid-template-rows: 1fr; visibility: visible }
+    .panel-body { padding: 2px 14px 16px; opacity: 0; transition: opacity .2s }
+    .panel.open .panel-body { opacity: 1; transition: opacity .3s .06s }
+
+    .field { display: block; margin-bottom: 12px }
+
+    .field>span {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ui-muted);
+      margin: 0 0 5px 4px;
+    }
+
+    .editor input[type="text"], .editor textarea {
+      display: block;
+      width: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: 14px;
+      background: var(--fill);
+      color: var(--ui-ink);
+      padding: 11px 13px;
+      font: 500 14px/1.55 "Plus Jakarta Sans", system-ui, sans-serif;
+      box-shadow: inset 0 0 0 1.5px transparent;
+      transition: box-shadow .15s, background-color .15s;
+    }
+
+    .editor input::placeholder, .editor textarea::placeholder { color: var(--ui-muted); opacity: .65 }
+    .editor textarea { resize: none; overflow: hidden; min-height: 76px }
+
+    .editor input[type="text"]:focus, .editor textarea:focus {
+      outline: 2px solid transparent;
+      box-shadow: inset 0 0 0 1.5px var(--ui-accent);
+    }
+
+    nav :focus-visible, #styleCard :focus-visible, .seg :focus-visible, .editor button:focus-visible {
+      outline: 2px solid var(--ui-accent);
+      outline-offset: 2px;
+    }
+    .editor .acc-btn:focus-visible { outline-offset: -3px }
+
+    /* Entries are separated by one hairline, not boxed */
+    .entry + .entry { border-top: 1px solid var(--hair); padding-top: 8px }
+    .entry-head { display: flex; align-items: center; gap: 2px; min-height: 34px; margin-bottom: 4px }
+    .entry-name { margin-right: auto; padding-left: 4px; font-size: 12px; font-weight: 700; color: var(--ui-ink) }
+
+    .editor .mini {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--ui-muted);
+      font: 600 14px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .editor .mini:hover:not(:disabled) { background: var(--fill-strong); color: var(--ui-ink) }
+    .editor .mini:disabled { opacity: .3; cursor: default }
+
+    .editor .add, .editor .action {
+      min-height: 42px;
+      border: 0;
+      border-radius: 999px;
+      font: 700 13px "Plus Jakarta Sans", system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .editor .add { width: 100%; background: color-mix(in srgb, var(--ui-accent) 10%, transparent); color: var(--ui-accent) }
+    .editor .add:hover { background: color-mix(in srgb, var(--ui-accent) 17%, transparent) }
+    .editor .action { flex: 1; padding: 0 14px; background: var(--fill); color: var(--ui-ink) }
+    .editor .action:hover { background: var(--fill-strong) }
+    .editor .action.quiet { flex: 0 0 auto; background: none; color: var(--ui-muted) }
+
+    .row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px }
+    .thumb { width: 42px; height: 42px; flex: none; border-radius: 12px; object-fit: cover; background: #fff }
+    .gap-top { margin-top: 16px }
+
+    .hint { font-size: 12px; color: var(--ui-muted); margin: 0 4px 12px; line-height: 1.55 }
+
+    /* ===== PREVIEW: fitted page, lightbox zoom as in cv.html ===== */
+    .preview { position: relative; margin: 0; padding: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 12px }
+
+    .status { border-radius: 999px; padding: 7px 15px; font-size: 12px; font-weight: 600; text-align: center; color: #b91c1c; background: #fee2e2 }
+    .status[hidden] { display: none }
+
+    .canvas { flex: 1; align-self: stretch; min-height: 0; display: flex; align-items: center; justify-content: center }
+    #slot { position: relative; flex: none }
+
+    .cv-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .cv-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--bg, #eef1f6) 70%, transparent);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s, visibility .3s;
+    }
+
+    .cv-stage.is-zoomed { position: fixed; inset: 0; width: auto; height: auto; overflow: hidden; touch-action: none }
+    .cv-stage.is-dim::before { opacity: 1; visibility: visible }
+
+    #cvPage { flex: 0 0 auto; position: relative; box-shadow: 0 12px 36px rgba(15, 23, 42, .16); cursor: zoom-in }
+    .cv-stage.is-zoomed #cvPage { cursor: grab; will-change: transform }
+    .cv-stage.is-panning #cvPage { cursor: grabbing }
+
+    body.cv-zoomed { overflow: hidden }
+    body.cv-zoomed .workspace { z-index: 2500 }
+    body.cv-zoomed .zoom-dock { z-index: 2600 }
+
+    /* ===== EDIT / PREVIEW: same simple indicator as nav.css ===== */
+    .seg {
+      position: relative;
+      grid-template-columns: 1fr 1fr;
+      height: 36px;
+      touch-action: none;
+    }
+
+    .seg-thumb {
+      --p: 0;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 50%;
+      border-radius: 999px;
+      corner-shape: superellipse(1.15);
+      background: color-mix(in srgb, var(--ui-accent) 20%, transparent);
+      translate: calc(var(--p) * 100%) 0;
+      transition: translate .36s cubic-bezier(.25, 1, .5, 1), background-color .2s;
+    }
+
+    .seg.dragging .seg-thumb { background: color-mix(in srgb, var(--ui-accent) 28%, transparent); transition: background-color .15s }
+
+    .seg button {
+      position: relative;
+      min-width: 70px;
+      padding: 0 10px;
+      border: 0;
+      background: none;
+      color: var(--ui-muted);
+      font: 700 .8rem Inter, system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    .seg button.active { color: color-mix(in srgb, var(--ui-accent) 75%, var(--ui-ink)) }
+
+    @media (max-width: 860px) {
+      .workspace {
+        display: block;
+        height: auto;
+        padding: 76px max(12px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
+
+      .editor { overflow: visible; padding: 0; max-width: 640px; margin: 0 auto }
+
+      /* Off screen instead of display:none, so the page can still be measured */
+      .preview { position: absolute; left: -200vw; top: 76px; width: calc(100vw - 24px) }
+      body.show-preview .preview { position: static; width: auto; min-height: calc(100dvh - 180px); animation: fade .25s }
+      body.show-preview .editor { display: none }
+      body:not(.show-preview) .editor { animation: fade .25s }
+      body.show-preview .workspace { padding-bottom: calc(84px + env(safe-area-inset-bottom)) }
+
+      body.show-preview .zoom-dock {
+        display: flex;
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        translate: -50% 0;
+        z-index: 2600;
+        gap: 3px;
+        padding: 0 6px;
+      }
+
+      .narrow-only { display: block }
+      .seg.narrow-only { display: grid }
+      .wide-only { display: none !important }
+    }
+
+    /* No room for PDF and DOCX side by side: one trigger that opens the card */
+    @media (max-width: 479px) {
+      nav.nav--cv .roomy { display: none }
+      nav.nav--cv .tight { display: grid }
+    }
+
+    @media (max-width: 640px) {
+      .seg, .nb { height: 32px }
+      .home { width: 32px; height: 32px }
+      nav.nav--cv .nav-pill { padding: 0 6px }
+      .nb { padding: 0 8px; min-width: 32px }
+    }
+
+    @media (max-width: 340px) {
+      .seg button { min-width: 58px; padding: 0 4px }
+      .pill-sep { margin: 0 }
+    }
+
+    /* Tablets and landscape phones: short fields sit side by side */
+    @media (min-width: 560px) and (max-width: 860px) {
+      .panel-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; align-items: start }
+      .panel-body>* { grid-column: 1 / -1 }
+      .panel-body>.field:has(input) { grid-column: auto }
+    }
+
+    @keyframes fade { from { opacity: 0 } }
+
+    /* ===== THE CV (same design as cv.html) ===== */
+    #cvPage {
+      width: 210mm;
+      height: 297mm;
+      background: var(--cv-bg);
+      color: var(--cv-body);
+      font-family: var(--cv-font);
+      font-size: 9.6pt;
+      line-height: 1.46;
+      overflow: hidden;
+      text-align: left;
+      transform-origin: center;
+      overflow-wrap: anywhere;
+    }
+
+    #cvInner {
+      padding: 14mm 15.5mm;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transform-origin: top left;
+    }
+
+    #cvPage h1, #cvPage p, #cvPage ul, #cvPage section, #cvPage header, #cvPage article { margin: 0; padding: 0 }
+    #cvPage a { color: inherit; text-decoration: none }
+
+    #cvPage .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--cv-line);
+    }
+
+    #cvPage .hero-left { flex: 1; min-width: 0 }
+
+    #cvPage .hero-name {
+      font-family: var(--cv-font);
+      font-size: 21.5pt;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      text-transform: uppercase;
+      color: var(--cv-ink);
+      line-height: 1.1;
+    }
+
+    #cvPage .hero-role { font-size: 10.4pt; font-weight: 600; color: var(--cv-accent); margin: 4px 0 8px }
+    #cvPage .contact-row { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 8.8pt; margin-bottom: 8px }
+    #cvPage .contact-item { display: inline-flex; align-items: center; gap: 5px }
+    #cvPage .contact-item svg { width: 12.5px; height: 12.5px; color: var(--cv-muted); flex-shrink: 0 }
+    #cvPage .links-grid { display: flex; flex-wrap: wrap; gap: 6px }
+
+    #cvPage .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3.5px 9px;
+      background: var(--cv-card-bg);
+      border: 1px solid var(--cv-line);
+      border-radius: 5px;
+      font-size: 8.1pt;
+      font-weight: 500;
+      color: var(--cv-ink);
+    }
+
+    #cvPage .link-pill svg { width: 11.5px; height: 11.5px; color: var(--cv-accent); flex-shrink: 0 }
+
+    #cvPage .photo {
+      width: 25mm;
+      height: 31mm;
+      object-fit: cover;
+      border: 1px solid var(--cv-line);
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    #cvPage .sec-title {
+      font-size: 9.4pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .9px;
+      color: var(--cv-ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    #cvPage .sec-title::before { content: ""; width: 3px; height: 12px; background: var(--cv-accent); border-radius: 2px }
+
+    #cvPage .summary-list { list-style: none; display: flex; flex-direction: column; gap: 4.5px }
+    #cvPage .summary-list li { position: relative; padding-left: 14px; font-size: 9.15pt }
+    #cvPage .summary-list li::before { content: "•"; position: absolute; left: 2px; color: var(--cv-accent); font-weight: 700 }
+    #cvPage strong { color: var(--cv-ink) }
+
+    #cvPage .edu-card {
+      background: var(--cv-card-bg);
+      border: 1px solid var(--cv-line);
+      border-left: 3.5px solid var(--cv-accent);
+      border-radius: 7px;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+    }
+
+    #cvPage .edu-top { display: flex; align-items: center; justify-content: space-between; gap: 14px }
+    #cvPage .edu-left { display: flex; align-items: center; gap: 12px; min-width: 0 }
+    #cvPage .edu-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 6px; flex-shrink: 0 }
+    #cvPage .edu-school { font-size: 10.3pt; font-weight: 700; color: var(--cv-ink); line-height: 1.25 }
+    #cvPage .edu-degree { font-size: 9.2pt; margin-top: 2px }
+    #cvPage .edu-minimal { font-size: 8.1pt; color: var(--cv-muted); margin-top: 1px }
+
+    #cvPage .cgpa-callout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5px 14px;
+      background: var(--cv-bg);
+      border: 1.5px solid var(--cv-accent);
+      border-radius: 7px;
+      flex-shrink: 0;
+      max-width: 40mm;
+      text-align: center;
+    }
+
+    #cvPage .cgpa-label { font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--cv-accent); line-height: 1.1 }
+    #cvPage .cgpa-value { font-size: 13.8pt; font-weight: 700; color: var(--cv-ink); line-height: 1.15 }
+
+    #cvPage .edu-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--cv-line) }
+    #cvPage .edu-tag { font-size: 7.9pt; font-weight: 600; background: var(--cv-bg); border: 1px solid var(--cv-line); padding: 2px 8px; border-radius: 4px }
+
+    #cvPage .skills-grid { display: grid; grid-template-columns: 142px minmax(0, 1fr); row-gap: 5.5px; column-gap: 14px; font-size: 9pt }
+    #cvPage .skill-cat { font-weight: 700; color: var(--cv-ink) }
+
+    #cvPage .projects-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; row-gap: 12px }
+    #cvPage .project-item { padding-bottom: 10px; border-bottom: 1px solid var(--cv-line) }
+    #cvPage .project-item.last-row { border-bottom: 0; padding-bottom: 0 }
+    #cvPage .project-title { font-size: 9.9pt; font-weight: 700; color: var(--cv-ink); margin-bottom: 4px }
+    #cvPage .project-bullets { list-style: none; margin-bottom: 5px }
+    #cvPage .project-bullets li { position: relative; padding-left: 11px; font-size: 8.75pt; margin-bottom: 2.5px }
+    #cvPage .project-bullets li::before { content: "–"; position: absolute; left: 0; color: var(--cv-muted) }
+    #cvPage .project-tech { font-size: 8.2pt; color: var(--cv-muted) }
+
+    #cvPage .projects-more { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--cv-line); font-size: 8.5pt; color: var(--cv-muted); text-align: right }
+    #cvPage .projects-more a { color: var(--cv-accent); font-weight: 600 }
+
+    @media (prefers-reduced-motion: reduce) { .pop, .seg-thumb, .editor, .preview, .switch i, .acc-wrap, .acc-btn svg, .panel-body { transition: none !important; animation: none !important } }
+
+    @media print {
+      @page { size: A4; margin: 0 }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important }
+      html, body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; background: var(--cv-bg) !important }
+      .bg-decor, nav, .pop, .editor, .zoom-dock, .status { display: none !important }
+      .workspace, .preview, body.show-preview .preview, .canvas, #slot, .cv-stage {
+        display: block !important;
+        position: static !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        box-shadow: none !important;
+      }
+      #cvPage { transform: none !important; box-shadow: none !important }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <nav class="nav nav--cv" aria-label="CV maker">
+    <div class="theme-glass" data-glass data-glass-animate="true" data-glass-shape="circle">
+      <a class="home" href="index.html" aria-label="Back to portfolio" title="Portfolio">
+        <img src="assets/hero.png" alt="" onerror="this.onerror=null; this.src='assets/hero-placeholder.svg'">
+      </a>
+    </div>
+
+    <div class="nav-pill mid" data-glass data-glass-animate="true">
+      <div class="seg narrow-only" id="seg" role="tablist" aria-label="Edit or preview">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" class="active" aria-selected="true">Edit</button>
+        <button type="button" role="tab" aria-selected="false">Preview</button>
+      </div>
+      <span class="pill-sep narrow-only"></span>
+      <button type="button" class="nb" id="styleBtn" aria-expanded="false" aria-label="Style">Aa<span
+          class="wide-only">Style</span></button>
+      <span class="pill-sep wide-only"></span>
+      <button type="button" class="nb wide-only" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" class="nb wide-only zoom-level" data-zoom="fit" title="Fit page">Fit</button>
+      <button type="button" class="nb wide-only" data-zoom="in" aria-label="Zoom in">+</button>
+    </div>
+
+    <div class="nav-pill roomy" data-glass data-glass-animate="true">
+      <button type="button" class="nb" data-export="pdf" title="Save as PDF"><svg viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" /></svg>PDF</button>
+      <span class="pill-sep"></span>
+      <button type="button" class="nb" data-export="docx" title="Download DOCX"><svg viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" /></svg>DOCX</button>
+    </div>
+
+    <div class="theme-glass tight" data-glass data-glass-animate="true" data-glass-shape="circle">
+      <button type="button" class="nb" id="dlBtn" aria-expanded="false" aria-label="Download CV"><svg viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" /></svg></button>
+    </div>
+  </nav>
+
+  <div id="dlMenu" class="pop" data-glass data-glass-shape="squircle" data-glass-blur="3" data-glass-opacity="0.6" data-glass-tint="#ffffff" data-glass-adaptive="false" data-glass-ring="0" role="group" aria-label="Download CV">
+    <button type="button" class="item" data-export="pdf"><i>PDF</i>Save as PDF</button>
+    <button type="button" class="item" data-export="docx"><i class="doc">DOC</i>Download DOCX</button>
+  </div>
+
+  <div id="styleCard" class="pop" data-glass data-glass-shape="squircle" data-glass-blur="3" data-glass-opacity="0.6" data-glass-tint="#ffffff" data-glass-adaptive="false" data-glass-ring="0" role="group" aria-label="Style">
+    <h3>Color theme</h3>
+    <div class="swatches" id="swatches"></div>
+    <h3>Font</h3>
+    <div class="tiles" id="fonts"></div>
+    <h3>Appearance</h3>
+    <button type="button" class="tile theme-toggle" role="switch" aria-checked="false">Dark mode<span
+        class="switch" aria-hidden="true"><i></i></span></button>
+  </div>
+
+  <main class="workspace">
+    <form class="editor" id="editor" autocomplete="off" onsubmit="return false"></form>
+    <section class="preview" aria-label="CV preview">
+      <div class="status" id="status" role="alert" hidden></div>
+      <div class="canvas" id="canvas">
+        <div id="slot">
+          <div class="cv-stage" id="cvStage">
+            <div id="cvPage">
+              <div id="cvInner"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="nav-pill zoom-dock" data-glass data-glass-animate="true">
+    <button type="button" class="nb" data-zoom="out" aria-label="Zoom out">−</button>
+    <button type="button" class="nb zoom-level" data-zoom="fit" title="Fit page">Fit</button>
+    <button type="button" class="nb" data-zoom="in" aria-label="Zoom in">+</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.Glass) document.documentElement.classList.add('has-glassjs');
+
+      const KEY = 'cvMaker.v1';
+      const UCSY_LOGO = 'https://upload.wikimedia.org/wikipedia/en/9/9c/UCSY_Logo.jpg';  /* same as cv.html */
+      const $ = id => document.getElementById(id);
+
+      const themes = {
+        clean: { name: 'Clean white', bg: '#ffffff', ink: '#0f172a', body: '#334155', muted: '#64748b', accent: '#9f1239', card: '#f8fafc' },
+        warm: { name: 'Warm paper', bg: '#fdfbf7', ink: '#1c1917', body: '#44403c', muted: '#78716c', accent: '#b45309', card: '#f5f0e6' },
+        slate: { name: 'Cool slate', bg: '#f8fafc', ink: '#0f172a', body: '#334155', muted: '#64748b', accent: '#0369a1', card: '#ffffff' },
+        navy: { name: 'Classic navy', bg: '#ffffff', ink: '#0f172a', body: '#1e293b', muted: '#475569', accent: '#1d4ed8', card: '#eff6ff' },
+        dark: { name: 'Dark', bg: '#0f172a', ink: '#f8fafc', body: '#cbd5e1', muted: '#94a3b8', accent: '#38bdf8', card: '#1e293b' }
+      };
+      const fonts = { 'Plus Jakarta Sans': 'Jakarta', 'Inter': 'Inter', 'DM Sans': 'DM Sans', 'Lato': 'Lato', 'Source Serif 4': 'Serif' };
+
+      /* ---------- DATA ---------- */
+      const blank = () => ({
+        theme: 'clean', font: 'Plus Jakarta Sans', photo: '', logo: '',
+        name: '', role: '', phone: '', email: '', moreUrl: '',
+        links: [{ url: '' }],
+        summary: [{ text: '' }],
+        education: [{ school: '', degree: '', major: '', period: '', scoreLabel: 'CGPA', score: '', courses: '' }],
+        skills: [{ label: '', items: '' }],
+        experience: [],
+        projects: [{ title: '', bullets: '', tech: '' }]
+      });
+
+      const sample = () => ({
+        ...blank(),
+        name: 'Su Su',
+        role: 'Frontend Developer | UI/UX',
+        phone: '+959 000 000 000',
+        email: 'susu@example.com',
+        links: [{ url: 'github.com/your-username' }, { url: 'linkedin.com/in/your-username' }],
+        summary: [
+          { text: 'Build responsive web apps with React, TypeScript and modern CSS.' },
+          { text: 'Turn rough ideas into wireframes and clickable prototypes in Figma.' },
+          { text: 'Worked in small academic teams using Git and code review.' }
+        ],
+        education: [{ school: 'University of Computer Studies, Yangon (UCSY)', degree: 'B.C.Sc. · Computer Science', major: 'Software Engineering', period: '2021 – Present · Fourth Year', scoreLabel: 'CGPA', score: '3.50', courses: 'Data Structures & Algorithms, Web App Development, Database Systems, HCI' }],
+        skills: [
+          { label: 'Frontend', items: 'HTML, CSS, JavaScript, TypeScript, React.js' },
+          { label: 'Backend & Data', items: 'Node.js, Express, MySQL' },
+          { label: 'Design & Tools', items: 'Figma, Git, VS Code' }
+        ],
+        projects: [
+          { title: 'Campus Event Board', bullets: 'Built a web app for posting and browsing student events.\nAdded search and category filters.', tech: 'React, Node.js, MySQL' },
+          { title: 'Study Planner', bullets: 'Designed a mobile-first planner with weekly goals.\nStored progress locally for offline use.', tech: 'TypeScript, CSS' }
+        ]
+      });
+
+      /* Accept only the known shape from storage or an imported file */
+      function clean(input) {
+        const out = blank();
+        if (!input || typeof input !== 'object') return out;
+        for (const key in out) {
+          const value = input[key];
+          if (Array.isArray(out[key])) {
+            if (!Array.isArray(value)) continue;
+            const shape = out[key][0] || { title: '', sub: '', period: '', bullets: '' };
+            out[key] = value.slice(0, 20).map(row => Object.fromEntries(
+              Object.entries(shape).map(([k, d]) => [k, typeof row?.[k] === 'string' ? row[k] : d])));
+          } else if (typeof value === 'string') out[key] = value;
+        }
+        if (!Object.hasOwn(themes, out.theme)) out.theme = 'clean';
+        if (!Object.hasOwn(fonts, out.font)) out.font = 'Plus Jakarta Sans';
+        for (const k of ['photo', 'logo']) if (!/^data:image\/(png|jpeg);base64,/.test(out[k])) out[k] = '';
+        return out;
+      }
+
+      let data = blank(), storageOk = true;
+      try {
+        const saved = localStorage.getItem(KEY);
+        data = saved ? clean(JSON.parse(saved)) : sample();
+      } catch { data = sample(); }
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(data)); storageOk = true; }
+        catch { storageOk = false; }
+      }
+
+      /* ---------- FORM ---------- */
+      const lists = {
+        links: { add: 'link', name: 'Link', fields: [['url', '', 'Portfolio, GitHub, LinkedIn, Telegram…']] },
+        summary: { add: 'point', name: 'Point', fields: [['text', '', 'One achievement or strength, in a sentence or two', 'area', 4]] },
+        education: { add: 'education', name: 'Education', fields: [['school', 'School / University'], ['degree', 'Degree'], ['major', 'Major'], ['period', 'Period', '2021 – Present · Final Year'], ['scoreLabel', 'Score label', 'CGPA / GPA'], ['score', 'Score (leave empty to hide)'], ['courses', 'Coursework tags (comma separated)', '', 'area', 4]] },
+        skills: { add: 'skill group', name: 'Group', fields: [['label', 'Category', 'Backend & APIs'], ['items', 'Skills', 'Java, Spring Boot, …', 'area', 3]] },
+        experience: { add: 'experience', name: 'Role', fields: [['title', 'Job title'], ['sub', 'Company'], ['period', 'Period'], ['bullets', 'What you did (one line = one bullet)', '', 'area', 6]] },
+        projects: { add: 'project', name: 'Project', fields: [['title', 'Project name'], ['bullets', 'Details (one line = one bullet)', '', 'area', 6], ['tech', 'Tech used']] }
+      };
+
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      function field(label, value, attrs, type, hint = '', rows = 3) {
+        const named = label ? '' : ` aria-label="${esc(hint)}"`;
+        const control = type === 'area'
+          ? `<textarea ${attrs}${named} rows="${rows}" placeholder="${esc(hint)}">${esc(value)}</textarea>`
+          : `<input type="text" ${attrs}${named} value="${esc(value)}" placeholder="${esc(hint)}">`;
+        return `<label class="field">${label ? `<span>${esc(label)}</span>` : ''}${control}</label>`;
+      }
+
+      const top = (key, label, hint, type) => field(label, data[key], `data-key="${key}"`, type, hint);
+
+      function listHtml(key) {
+        const { add, name, fields } = lists[key], count = data[key].length;
+        return data[key].map((row, i) => {
+          const btn = (act, sign, label, off) => `<button type="button" class="mini" data-act="${act}" data-list="${key}" data-i="${i}" aria-label="${label}" ${off ? 'disabled' : ''}>${sign}</button>`;
+          return `<div class="entry">
+          <div class="entry-head"><span class="entry-name">${name} ${i + 1}</span>
+            ${count > 1 ? btn('up', '↑', 'Move up', i === 0) + btn('down', '↓', 'Move down', i === count - 1) : ''}
+            ${btn('remove', '✕', 'Remove')}
+          </div>
+          ${fields.map(([k, label, hint, type, rows]) => field(label, row[k], `data-list="${key}" data-i="${i}" data-key="${k}"`, type, hint, rows)).join('')}
+        </div>`;
+        }).join('') + `<button type="button" class="add" data-act="add" data-list="${key}">+ Add ${add}</button>`;
+      }
+
+      const imageControls = (key, label) => `<div class="row">
+        ${data[key] ? `<img class="thumb" src="${data[key]}" alt="">` : ''}
+        <button type="button" class="action" data-act="pick" data-img="${key}">${data[key] ? 'Change' : 'Upload'} ${label}</button>
+        ${data[key] ? `<button type="button" class="action quiet" data-act="clearImg" data-img="${key}" aria-label="Remove ${label}">Remove</button>` : ''}
+      </div>`;
+
+      const isDark = () => document.documentElement.dataset.theme === 'dark';
+
+      /* Textareas grow with their text, so nothing scrolls inside a tiny box */
+      const grow = t => {
+        if (!t.offsetParent) return;
+        t.style.height = 'auto';
+        t.style.height = t.scrollHeight + 'px';
+      };
+      const growAll = () => $('editor').querySelectorAll('textarea').forEach(grow);
+
+      let openPanel = 'Personal';
+      function renderForm() {
+        const scroll = $('editor').scrollTop, pageScroll = scrollY;
+        const panel = (title, body, key) => {
+          const open = openPanel === title, id = 'acc-' + title.replace(/\W+/g, '-').toLowerCase();
+          return `<section class="panel${open ? ' open' : ''}" data-title="${title}">
+            <h2 class="acc-head"><button type="button" class="acc-btn" id="${id}-btn" aria-expanded="${open}" aria-controls="${id}">
+              <span>${title}</span>${key && data[key].length ? `<span class="acc-count">${data[key].length}</span>` : ''}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
+            <div class="acc-wrap" id="${id}" role="region" aria-labelledby="${id}-btn"><div class="acc-clip"><div class="panel-body">${body}</div></div></div>
+          </section>`;
+        };
+        $('editor').innerHTML =
+          panel('Personal', top('name', 'Full name') + top('role', 'Headline', 'Full-Stack Developer | AI & Machine Learning') + top('phone', 'Phone') + top('email', 'Email') + imageControls('photo', 'photo')) +
+          panel('Links', listHtml('links'), 'links') +
+          panel('Summary', listHtml('summary'), 'summary') +
+          panel('Education', imageControls('logo', 'school logo') + listHtml('education'), 'education') +
+          panel('Skills', listHtml('skills'), 'skills') +
+          panel('Experience', '<p class="hint">Optional. Hidden on the CV while empty.</p>' + listHtml('experience'), 'experience') +
+          panel('Projects', listHtml('projects') + '<div class="gap-top">' + top('moreUrl', 'Link to more projects (optional)') + '</div>', 'projects') +
+          panel('Your data', `<p class="hint">Your details are saved in this browser only. Download a backup to move them to another device.</p>
+            <div class="row"><button type="button" class="action" data-act="export">Download backup</button><button type="button" class="action" data-act="import">Open backup</button></div>
+            <div class="row"><button type="button" class="action" data-act="sample">Load example</button><button type="button" class="action" data-act="clear">Clear all</button></div>`);
+        growAll();
+        $('editor').scrollTop = scroll;
+        if (scrollY !== pageScroll) scrollTo(0, pageScroll);
+      }
+
+      /* Accordion: one card open at a time. The tapped header stays put while others fold. */
+      let anchor = 0;
+      $('editor').addEventListener('click', e => {
+        const btn = e.target.closest('.acc-btn');
+        if (!btn) return;
+        const title = btn.closest('.panel').dataset.title;
+        openPanel = openPanel === title ? '' : title;
+        const startTop = btn.getBoundingClientRect().top, start = performance.now();
+        $('editor').querySelectorAll('.panel').forEach(p => {
+          const open = p.dataset.title === openPanel;
+          p.classList.toggle('open', open);
+          p.querySelector('.acc-btn').setAttribute('aria-expanded', open);
+        });
+        cancelAnimationFrame(anchor);
+        const hold = now => {
+          const shift = btn.getBoundingClientRect().top - startTop;
+          if (Math.abs(shift) > .5) (narrow.matches ? window : $('editor')).scrollBy({ top: shift, behavior: 'instant' });
+          if (now - start < 400) anchor = requestAnimationFrame(hold);
+        };
+        anchor = requestAnimationFrame(hold);
+      });
+
+      $('editor').addEventListener('input', e => {
+        const { list, i, key } = e.target.dataset;
+        if (!key) return;
+        if (e.target.tagName === 'TEXTAREA') grow(e.target);
+        if (list) data[list][i][key] = e.target.value; else data[key] = e.target.value;
+        update();
+      });
+
+      $('editor').addEventListener('click', e => {
+        const b = e.target.closest('[data-act]');
+        if (!b) return;
+        const { act, list, img } = b.dataset, i = Number(b.dataset.i);
+        if (act === 'add') data[list].push(Object.fromEntries(lists[list].fields.map(([k]) => [k, k === 'scoreLabel' ? 'CGPA' : ''])));
+        else if (act === 'remove') data[list].splice(i, 1);
+        else if (act === 'up' || act === 'down') {
+          const j = i + (act === 'up' ? -1 : 1);
+          [data[list][i], data[list][j]] = [data[list][j], data[list][i]];
+        }
+        else if (act === 'pick') return pickFile('image/*', file => loadImage(file, img));
+        else if (act === 'clearImg') data[img] = '';
+        else if (act === 'export') return download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), fileName('cv-data.json'));
+        else if (act === 'import') return pickFile('.json,application/json', importFile);
+        else if (act === 'sample' || act === 'clear') {
+          if (!confirm('This replaces everything in the form. Continue?')) return;
+          data = act === 'sample' ? sample() : blank();
+          applyStyle();
+        }
+        renderForm(); update();
+      });
+
+      function pickFile(accept, done) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = accept;
+        input.onchange = () => input.files[0] && done(input.files[0]);
+        input.click();
+      }
+
+      async function importFile(file) {
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || !('name' in parsed)) throw new Error();
+          data = clean(parsed);
+          applyStyle(); renderForm(); update();
+        } catch { alert('That file is not a CV Maker backup.'); }
+      }
+
+      /* Shrink images so they fit in browser storage; crop the photo to 25 × 31 */
+      function loadImage(file, key) {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight, w, h;
+          if (key === 'photo') {
+            const ratio = 25 / 31;
+            if (sw / sh > ratio) { const nw = sh * ratio; sx = (sw - nw) / 2; sw = nw; }
+            else sh = sw / ratio;           /* keeps the top, where the face is */
+            w = 500; h = 620;
+          } else {
+            const k = Math.min(1, 300 / Math.max(sw, sh));
+            w = Math.round(sw * k); h = Math.round(sh * k);
+          }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+          data[key] = key === 'photo' ? canvas.toDataURL('image/jpeg', .9) : canvas.toDataURL('image/png');
+          URL.revokeObjectURL(url);
+          renderForm(); update();
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); alert('Could not read that image. Try a JPG or PNG.'); };
+        img.src = url;
+      }
+
+      /* ---------- CV PREVIEW ---------- */
+      const lines = s => s.split('\n').map(x => x.replace(/^\s*[-–•]\s*/, '').trim()).filter(Boolean);
+      const commas = s => s.split(',').map(x => x.trim()).filter(Boolean);
+      const filled = (list, ignore = []) => data[list].filter(row => Object.entries(row).some(([k, v]) => !ignore.includes(k) && v.trim()));
+      const href = u => /^(https?:\/\/|mailto:)/i.test(u.trim()) ? u.trim() : 'https://' + u.trim();
+      const short = u => u.trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+      const isUcsy = () => data.education.some(e => /UCSY|computer studies,? yangon/i.test(e.school));
+
+      const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg>`;
+      const icons = {
+        phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+        email: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-9 5.7a2 2 0 0 1-2 0L2 7"/>',
+        web: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>',
+        github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.25-.3-2.5-1-3.5.3-1.15.3-2.35 0-3.5 0 0-1 0-3 1.5-2.6-.5-5.4-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.4.5-.7 1-.85 1.65S8.9 17.4 9 18v4"/><path d="M9 18c-4.5 2-5-2-7-2"/>',
+        linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+        telegram: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
+      };
+      const iconFor = u => /github\.com/i.test(u) ? 'github' : /linkedin\.com/i.test(u) ? 'linkedin' : /(^|\/\/)t\.me\//i.test(u) ? 'telegram' : 'web';
+
+      const section = (title, body) => body ? `<section><div class="sec-title">${title}</div>${body}</section>` : '';
+      const bulletList = s => `<ul class="project-bullets">${lines(s).map(b => `<li>${esc(b)}</li>`).join('')}</ul>`;
+
+      function renderCV() {
+        const links = data.links.filter(l => l.url.trim());
+        const hero = `<header class="hero"><div class="hero-left">
+            <h1 class="hero-name">${esc(data.name || 'Your Name')}</h1>
+            ${data.role ? `<div class="hero-role">${esc(data.role)}</div>` : ''}
+            <div class="contact-row">
+              ${data.phone ? `<span class="contact-item">${svg(icons.phone)}${esc(data.phone)}</span>` : ''}
+              ${data.email ? `<a class="contact-item" href="mailto:${esc(data.email.trim())}">${svg(icons.email)}${esc(data.email)}</a>` : ''}
+            </div>
+            <div class="links-grid">${links.map(l => `<a class="link-pill" href="${esc(href(l.url))}" target="_blank" rel="noopener">${svg(icons[iconFor(l.url)])}${esc(short(l.url))}</a>`).join('')}</div>
+          </div>${data.photo ? `<img class="photo" src="${data.photo}" alt="">` : ''}</header>`;
+
+        const summary = filled('summary').map(s => `<li>${esc(s.text)}</li>`).join('');
+
+        const logo = data.logo || (isUcsy() ? UCSY_LOGO : '');
+        const education = filled('education', ['scoreLabel']).map((e, i) => `<div class="edu-card"><div class="edu-top">
+            <div class="edu-left">${i === 0 && logo ? `<img class="edu-logo" src="${logo}" referrerpolicy="no-referrer" alt="">` : ''}<div>
+              <div class="edu-school">${esc(e.school)}</div>
+              <div class="edu-degree">${esc(e.degree)}${e.degree && e.major ? ' — ' : ''}${e.major ? `<strong>Major in ${esc(e.major)}</strong>` : ''}</div>
+              <div class="edu-minimal">${esc(e.period)}</div>
+            </div></div>
+            ${e.score ? `<div class="cgpa-callout"><span class="cgpa-label">${esc(e.scoreLabel)}</span><span class="cgpa-value">${esc(e.score)}</span></div>` : ''}
+          </div>${commas(e.courses).length ? `<div class="edu-tags">${commas(e.courses).map(c => `<span class="edu-tag">${esc(c)}</span>`).join('')}</div>` : ''}</div>`).join('');
+
+        const skills = filled('skills').map(s => `<div class="skill-cat">${esc(s.label)}</div><div>${esc(s.items)}</div>`).join('');
+
+        const experience = filled('experience').map(x => `<article style="margin-bottom:6px">
+            <div class="project-title">${esc(x.title)}${x.sub ? ` — ${esc(x.sub)}` : ''}</div>
+            ${x.period ? `<div class="project-tech">${esc(x.period)}</div>` : ''}${bulletList(x.bullets)}</article>`).join('');
+
+        const list = filled('projects');
+        const lastRow = list.length - (list.length % 2 || 2);
+        const projects = list.map((p, i) => `<article class="project-item${i >= lastRow ? ' last-row' : ''}">
+            <div class="project-title">${esc(p.title)}</div>${bulletList(p.bullets)}
+            ${p.tech ? `<div class="project-tech"><strong>Tech:</strong> ${esc(p.tech)}</div>` : ''}</article>`).join('');
+        const more = data.moreUrl.trim() ? `<div class="projects-more">More projects &amp; case studies: <a href="${esc(href(data.moreUrl))}" target="_blank" rel="noopener">${esc(short(data.moreUrl))}</a></div>` : '';
+
+        $('cvInner').innerHTML = hero +
+          section('Summary', summary && `<ul class="summary-list">${summary}</ul>`) +
+          section('Education', education) +
+          section('Technical Skills', skills && `<div class="skills-grid">${skills}</div>`) +
+          section('Experience', experience) +
+          section('Projects', projects && `<div class="projects-grid">${projects}</div>${more}`);
+
+        $('cvInner').querySelectorAll('img').forEach(img => {
+          img.onerror = () => { img.remove(); fitContent(); };
+          img.onload = fitContent;
+        });
+        fitContent();
+      }
+
+      /* Keep everything on one A4 page: shrink a little, then warn */
+      const MIN_SCALE = .86;
+      function fitContent() {
+        const page = $('cvPage'), inner = $('cvInner');
+        const setScale = k => {
+          inner.style.width = 100 / k + '%';
+          inner.style.transform = k === 1 ? 'none' : `scale(${k})`;
+          return inner.offsetHeight * k <= page.clientHeight + 1;
+        };
+        inner.style.height = 'auto';
+        inner.style.justifyContent = 'flex-start';
+        let k = 1, fits = setScale(k);
+        while (!fits && k > MIN_SCALE) fits = setScale(k = Math.max(MIN_SCALE, k - .02));
+        /* A nearly full page spreads out like the original */
+        if (fits && inner.offsetHeight * k > page.clientHeight * .86) {
+          inner.style.height = page.clientHeight / k + 'px';
+          inner.style.justifyContent = 'space-between';
+        }
+        const status = $('status');
+        status.hidden = fits && storageOk;
+        status.textContent = !fits ? 'Too long for one page: the bottom is cut off. Shorten some text.'
+          : !storageOk ? 'This browser cannot save your work. Download a backup.' : '';
+      }
+
+      let timer;
+      function update() {
+        clearTimeout(timer);
+        timer = setTimeout(() => { save(); renderCV(); }, 120);
+      }
+
+      /* ---------- STYLE ---------- */
+      $('swatches').innerHTML = Object.entries(themes).map(([k, t]) => `<button type="button" class="swatch" data-theme-key="${k}" aria-label="${t.name}" title="${t.name}" style="--a:${t.accent};--b:${t.bg}"></button>`).join('');
+      $('fonts').innerHTML = Object.entries(fonts).map(([k, label]) => `<button type="button" class="tile" data-font="${k}" style="font-family:'${k}'">${label}</button>`).join('');
+
+      function applyStyle() {
+        const t = themes[data.theme], root = document.documentElement.style;
+        ['bg', 'ink', 'body', 'muted', 'accent'].forEach(k => root.setProperty('--cv-' + k, t[k]));
+        root.setProperty('--cv-card-bg', t.card);
+        root.setProperty('--cv-font', `'${data.font}', ${data.font === 'Source Serif 4' ? 'Georgia, serif' : 'sans-serif'}`);
+        document.querySelectorAll('[data-theme-key]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeKey === data.theme));
+        document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b.dataset.font === data.font));
+      }
+
+      const pops = [['styleBtn', 'styleCard'], ['dlBtn', 'dlMenu']];
+      let openPop = '', swallow = false;
+      function togglePop(id) {
+        openPop = openPop === id ? '' : id;
+        pops.forEach(([btn, card]) => {
+          const open = card === openPop, el = $(card);
+          if (open) {
+            const b = $(btn).getBoundingClientRect();
+            const left = Math.max(12, Math.min(b.right - el.offsetWidth, innerWidth - el.offsetWidth - 12));
+            el.style.left = left + 'px';
+            el.style.top = b.bottom + 14 + 'px';
+          }
+          el.classList.toggle('open', open);
+          $(btn).setAttribute('aria-expanded', open);
+        });
+      }
+      const closePops = () => { if (openPop) togglePop(openPop); };
+      pops.forEach(([btn, card]) => $(btn).addEventListener('click', () => togglePop(card)));
+
+      /* theme.js flips the theme; keep the switch and card tint in step */
+      const themeSwitch = document.querySelector('.theme-toggle');
+      const syncDark = () => themeSwitch.setAttribute('aria-checked', isDark());
+      new MutationObserver(syncDark).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+      syncDark();
+      /* Drag the knob (same as menu.js): it follows the finger, and the half it is released on wins */
+      const sw = themeSwitch.querySelector('.switch'), knob = sw.querySelector('i');
+      const TRAVEL = 18, SLOP = 5;
+      let knobDrag = null, swallowClick = false;
+      sw.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        const from = isDark() ? TRAVEL : 0;
+        knobDrag = { id: e.pointerId, x: e.clientX, from, at: from, moved: false };
+        sw.setPointerCapture(e.pointerId);
+      });
+      sw.addEventListener('pointermove', e => {
+        if (e.pointerId !== knobDrag?.id) return;
+        const dx = e.clientX - knobDrag.x;
+        if (!knobDrag.moved && Math.abs(dx) < SLOP) return;   /* still a tap */
+        knobDrag.moved = true;
+        knobDrag.at = Math.min(TRAVEL, Math.max(0, knobDrag.from + dx));
+        sw.classList.add('is-dragging');
+        knob.style.translate = `${knobDrag.at}px`;
+      });
+      const dropKnob = e => {
+        if (e.pointerId !== knobDrag?.id) return;
+        const { moved, from, at } = knobDrag;
+        knobDrag = null;
+        if (!moved) return;                                   /* a tap: the normal click handles it */
+        sw.classList.remove('is-dragging');
+        if (e.type === 'pointerup' && (at > TRAVEL / 2) !== (from > 0)) themeSwitch.click();
+        knob.offsetWidth;                                     /* apply the transition before letting go */
+        knob.style.translate = '';
+        swallowClick = true;                                  /* ignore the click that ends a drag */
+        setTimeout(() => swallowClick = false);
+      };
+      sw.addEventListener('pointerup', dropKnob);
+      sw.addEventListener('pointercancel', dropKnob);
+      /* Capture on window, so it is blocked however theme.js listens */
+      addEventListener('click', e => {
+        if (swallowClick && e.target.closest('.theme-toggle')) e.stopImmediatePropagation();
+      }, true);
+      $('styleCard').addEventListener('click', e => {
+        const b = e.target.closest('[data-theme-key], [data-font]');
+        if (!b) return;
+        if (b.dataset.themeKey) data.theme = b.dataset.themeKey;
+        if (b.dataset.font) data.font = b.dataset.font;
+        applyStyle(); update();
+      });
+      /* A tap outside only closes the popover; it must not also zoom the page */
+      addEventListener('pointerdown', e => {
+        swallow = false;
+        if (!openPop || e.target.closest('.pop, #styleBtn, #dlBtn')) return;
+        swallow = !!e.target.closest('#cvStage');
+        closePops();
+      }, true);
+
+      /* ---------- ZOOM (ported from cv.html) ---------- */
+      const slot = $('slot'), stage = $('cvStage'), page = $('cvPage'), canvas = $('canvas'), levels = document.querySelectorAll('.zoom-level');
+      const narrow = matchMedia('(max-width: 860px)');
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      const MAX = 4, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      let base = 1, zoomed = false, closing = false, raf = 0, last = 0;
+      let cur = { x: 0, y: 0, s: 1 }, to = { x: 0, y: 0, s: 1 };
+      const pts = new Map();
+      let moved = 0, lastTap = 0, pinched = false, touch = false, vel = { x: 0, y: 0, t: 0 };
+
+      function home() {
+        const r = slot.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - innerWidth / 2, y: r.top + r.height / 2 - innerHeight / 2, s: base };
+      }
+      function clampTo(t) {
+        const mx = Math.max(0, (page.offsetWidth * t.s - stage.clientWidth) / 2 + 24);
+        const my = Math.max(0, (page.offsetHeight * t.s - stage.clientHeight) / 2 + 80);
+        t.x = clamp(t.x, -mx, mx); t.y = clamp(t.y, -my, my);
+        return t;
+      }
+      function paint() {
+        page.style.transform = zoomed ? `translate3d(${cur.x}px,${cur.y}px,0) scale(${cur.s})` : `scale(${base})`;
+        levels.forEach(l => l.textContent = zoomed && !closing ? Math.round(cur.s * 100) + '%' : 'Fit');
+      }
+      function frame(now) {
+        const k = still.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 50) / 65);
+        last = now;
+        for (const p in cur) cur[p] += (to[p] - cur[p]) * k;
+        const done = Math.abs(to.x - cur.x) < .4 && Math.abs(to.y - cur.y) < .4 && Math.abs(to.s - cur.s) < .001;
+        if (done) cur = { ...to };
+        paint();
+        raf = done ? 0 : requestAnimationFrame(frame);
+        if (done && closing) finishClose();
+      }
+      function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+      function enter() {
+        closing = false;
+        if (!zoomed) {
+          cur = home(); to = { ...cur };
+          zoomed = true;
+          stage.classList.add('is-zoomed');
+          document.body.classList.add('cv-zoomed');
+          paint();
+        }
+        stage.classList.add('is-dim');
+      }
+      function finishClose() {
+        cancelAnimationFrame(raf); raf = 0;
+        zoomed = closing = false;
+        stage.classList.remove('is-zoomed', 'is-dim', 'is-panning');
+        document.body.classList.remove('cv-zoomed');
+        paint();
+      }
+      function resetZoom(instant) {
+        if (!zoomed) return;
+        if (instant === true) return finishClose();
+        closing = true;
+        stage.classList.remove('is-dim');
+        to = home(); run();
+      }
+      /* Zoom so the point under (px, py) stays under the pointer */
+      function zoomTo(s, px, py, instant) {
+        if (s <= base * 1.02) return resetZoom();
+        enter();
+        px = (px ?? innerWidth / 2) - innerWidth / 2;
+        py = (py ?? innerHeight / 2) - innerHeight / 2;
+        const from = instant ? cur : to;
+        s = Math.min(MAX, s);
+        const r = s / from.s;
+        to = clampTo({ s, x: px - (px - from.x) * r, y: py - (py - from.y) * r });
+        if (instant) { cur = { ...to }; paint(); } else run();
+      }
+      function pan(dx, dy) {
+        to = clampTo({ s: to.s, x: to.x + dx, y: to.y + dy });
+        cur = { ...to }; paint();
+      }
+      const nowScale = () => (zoomed && !closing ? to.s : base);
+      const tapZoom = () => Math.max(1.25, base * 2);
+
+      document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+        const action = b.dataset.zoom;
+        if (action === 'fit') resetZoom();
+        else zoomTo(action === 'in' ? nowScale() * 1.35 : nowScale() / 1.35);
+      }));
+
+      stage.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        touch = e.pointerType === 'touch';
+        if (e.isPrimary) { pts.clear(); moved = 0; pinched = false; }
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        vel = { x: 0, y: 0, t: e.timeStamp };
+        if (zoomed && !closing) to = { ...cur };
+      });
+      addEventListener('pointermove', e => {
+        const p = pts.get(e.pointerId);
+        if (!p) return;
+        const dx = e.clientX - p.x, dy = e.clientY - p.y;
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (pts.size === 2) {
+          const o = [...pts].find(([id]) => id !== e.pointerId)[1];
+          const before = Math.hypot(p.x - o.x, p.y - o.y) || 1;
+          const after = Math.hypot(e.clientX - o.x, e.clientY - o.y);
+          const mx = (e.clientX + o.x) / 2, my = (e.clientY + o.y) / 2;
+          pinched = true;
+          enter();
+          const s = clamp(cur.s * after / before, base * .85, MAX), r = s / cur.s;
+          const cx = mx - innerWidth / 2, cy = my - innerHeight / 2;
+          to = { s, x: cx - (cx - cur.x - dx / 2) * r, y: cy - (cy - cur.y - dy / 2) * r };
+          cur = { ...to }; paint();
+        } else if (zoomed && !closing && moved > 4) {
+          stage.classList.add('is-panning');
+          const dt = Math.max(8, e.timeStamp - vel.t);
+          vel = { x: dx / dt, y: dy / dt, t: e.timeStamp };
+          pan(dx, dy);
+        }
+        p.x = e.clientX; p.y = e.clientY;
+      });
+      function release(e) {
+        if (!pts.delete(e.pointerId)) return;
+        stage.classList.remove('is-panning');
+        if (!zoomed || pts.size) return;
+        if (pinched) {
+          if (cur.s <= base * 1.02) resetZoom(); else { to = clampTo({ ...cur }); run(); }
+        } else if (moved > 4 && e.timeStamp - vel.t < 60) {
+          to = clampTo({ s: cur.s, x: cur.x + vel.x * 160, y: cur.y + vel.y * 160 }); run();
+        }
+      }
+      addEventListener('pointerup', release);
+      addEventListener('pointercancel', release);
+
+      stage.addEventListener('click', e => {
+        if (swallow || moved > 8 || pinched || e.target.closest('a')) return;
+        if (zoomed && e.target === stage) return resetZoom();
+        if (touch) {
+          const t = e.timeStamp, double = t - lastTap < 300;
+          lastTap = double ? 0 : t;
+          if (!double) return;
+        }
+        if (zoomed && !closing) resetZoom(); else zoomTo(tapZoom(), e.clientX, e.clientY);
+      });
+      stage.addEventListener('wheel', e => {
+        const pinchWheel = e.ctrlKey || e.metaKey;
+        if (!zoomed && !pinchWheel) return;
+        e.preventDefault();
+        if (closing) return;
+        if (pinchWheel) zoomTo(nowScale() * Math.exp(-clamp(e.deltaY, -40, 40) * .01), e.clientX, e.clientY, zoomed);
+        else { cancelAnimationFrame(raf); raf = 0; to = { ...cur }; pan(-e.deltaX, -e.deltaY); }
+      }, { passive: false });
+      addEventListener('keydown', e => { if (e.key === 'Escape') { closePops(); resetZoom(); } });
+
+      /* Desktop fits the whole page; phones fit the width and let the page scroll */
+      function fit() {
+        const w = canvas.clientWidth / page.offsetWidth;
+        const h = (canvas.clientHeight - 16) / page.offsetHeight;
+        base = Math.max(.2, Math.min(1, narrow.matches ? w : Math.min(w, h)));
+        slot.style.width = page.offsetWidth * base + 'px';
+        slot.style.height = page.offsetHeight * base + 'px';
+        if (zoomed) { to = clampTo({ ...to }); run(); } else paint();
+      }
+      new ResizeObserver(fit).observe(canvas);
+      let editorWidth = 0;
+      new ResizeObserver(([entry]) => {
+        const w = Math.round(entry.contentRect.width);
+        if (w !== editorWidth) { editorWidth = w; growAll(); }
+      }).observe($('editor'));
+      addEventListener('resize', () => { closePops(); fit(); });
+
+      /* ---------- EDIT / PREVIEW: tap or drag the thumb ---------- */
+      const seg = $('seg'), thumb = seg.querySelector('.seg-thumb'), tabs = [...seg.querySelectorAll('button')];
+      let view = 0, drag = null;
+      const mark = i => tabs.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.classList.toggle('active', n === i); });
+      function setView(i) {
+        const changed = i !== view;
+        view = i;
+        thumb.style.setProperty('--p', i);
+        mark(i);
+        if (!changed) return;
+        resetZoom(true);
+        closePops();
+        document.body.classList.toggle('show-preview', i === 1);
+        scrollTo(0, 0);
+        growAll();
+        fit();
+      }
+      /* Thumb position (0 to 1) that puts its centre under the finger */
+      const position = x => {
+        const r = seg.getBoundingClientRect(), half = r.width / 2;
+        return (x - r.left - half / 2) / half;
+      };
+      seg.addEventListener('pointerdown', e => {
+        if (e.button || !e.isPrimary) return;
+        seg.setPointerCapture(e.pointerId);
+        drag = { id: e.pointerId, x: e.clientX, moved: false, p: view };
+      });
+      seg.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved && Math.abs(e.clientX - drag.x) < 5) return;
+        drag.moved = true;
+        seg.classList.add('dragging');
+        const raw = position(e.clientX);
+        /* rubber band past either end */
+        drag.p = raw < 0 ? Math.max(-.06, raw * .2) : raw > 1 ? Math.min(1.06, 1 + (raw - 1) * .2) : raw;
+        thumb.style.setProperty('--p', drag.p);
+        mark(drag.p > .5 ? 1 : 0);
+      });
+      function drop(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { moved: dragged, p } = drag;
+        drag = null;
+        seg.classList.remove('dragging');
+        if (e.type === 'pointercancel') { thumb.style.setProperty('--p', view); return mark(view); }
+        setView((dragged ? p : position(e.clientX)) > .5 ? 1 : 0);
+      }
+      seg.addEventListener('pointerup', drop);
+      seg.addEventListener('pointercancel', drop);
+      tabs.forEach((b, i) => b.addEventListener('click', e => { if (!e.detail) setView(i); }));  /* keyboard */
+      seg.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          const i = e.key === 'ArrowRight' ? 1 : 0;
+          setView(i); tabs[i].focus();
+        }
+      });
+      narrow.addEventListener('change', () => { if (!narrow.matches) setView(0); fit(); });
+
+      /* ---------- EXPORT ---------- */
+      const fileName = suffix => (data.name.trim().replace(/[^\p{L}\p{N}\p{M}]+/gu, '_') || 'My') + '_' + suffix;
+      function download(blob, name) {
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      const flush = () => { clearTimeout(timer); save(); renderCV(); };
+
+      /* The page title becomes the suggested PDF file name */
+      addEventListener('beforeprint', () => { resetZoom(true); flush(); document.title = fileName('CV'); });
+      addEventListener('afterprint', () => { document.title = 'CV Maker'; });
+      document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', async () => {
+        closePops();
+        resetZoom(true);
+        if (b.dataset.export === 'pdf') return window.print();
+        flush();
+        b.disabled = true;
+        try { await exportDocx(); }
+        catch (err) { console.error(err); alert('Could not create the DOCX. Check your connection and try again.'); }
+        b.disabled = false;
+      }));
+
+      async function imageInfo(src) {
+        if (!src) return null;
+        try {
+          const blob = await (await fetch(src, { referrerPolicy: 'no-referrer' })).blob();
+          if (!blob.type.startsWith('image/')) return null;
+          const bmp = await createImageBitmap(blob);
+          return { bytes: new Uint8Array(await blob.arrayBuffer()), ratio: bmp.width / bmp.height };
+        } catch { return null; }
+      }
+
+      async function exportDocx() {
+        if (!window.docx) {
+          await new Promise((ok, fail) => {
+            const el = document.createElement('script');
+            el.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+            el.onload = ok;
+            el.onerror = () => { el.remove(); fail(new Error('docx library did not load')); };
+            document.head.appendChild(el);
+          });
+        }
+        const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, ShadingType, ImageRun, AlignmentType, ExternalHyperlink } = window.docx;
+
+        const theme = themes[data.theme];
+        const [bg, ink, body, muted, accent, card] = ['bg', 'ink', 'body', 'muted', 'accent', 'card'].map(k => theme[k].slice(1).toUpperCase());
+        const lineColor = [0, 2, 4].map((i, n) => Math.round(parseInt(bg.slice(i, i + 2), 16) * .78 + [100, 116, 139][n] * .22).toString(16).padStart(2, '0')).join('').toUpperCase();
+        const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+        const line = { style: BorderStyle.SINGLE, size: 4, color: lineColor };
+        const bare = { top: none, bottom: none, left: none, right: none };
+        const FULL = 10206;
+
+        const run = (text, size, color = body, bold = false) => new TextRun({ text, size, color, bold, font: data.font });
+        const para = (children, after = 40, extra = {}) => new Paragraph({ spacing: { after }, children, ...extra });
+        const link = (url, label, size) => new ExternalHyperlink({ link: url, children: [run(label, size, accent)] });
+        const heading = text => new Paragraph({ spacing: { before: 190, after: 70 }, children: [run('▌ ', 19, accent, true), run(text.toUpperCase(), 19, ink, true)] });
+        const cell = (children, width, extra = {}) => new TableCell({ children, width: { size: width, type: WidthType.DXA }, borders: bare, ...extra });
+        const table = (widths, rows) => new Table({ width: { size: FULL, type: WidthType.DXA }, columnWidths: widths, rows: rows.map(cells => new TableRow({ children: cells, cantSplit: true })) });
+
+        const photo = await imageInfo(data.photo);
+        const logo = await imageInfo(data.logo || (isUcsy() ? UCSY_LOGO : ''));
+
+        const head = [para([run(data.name.toUpperCase() || 'YOUR NAME', 42, ink, true)])];
+        if (data.role) head.push(para([run(data.role, 21, accent, true)], 70));
+        const contact = [];
+        if (data.phone) contact.push(run('Phone: ' + data.phone + '   ', 18));
+        if (data.email) contact.push(run('Email: ', 18), link('mailto:' + data.email.trim(), data.email, 18));
+        if (contact.length) head.push(para(contact));
+        data.links.filter(l => l.url.trim()).forEach(l => head.push(para([link(href(l.url), short(l.url), 17)], 20)));
+
+        const headBorders = { ...bare, bottom: line };
+        const content = [photo
+          ? table([8370, 1836], [[cell(head, 8370, { borders: headBorders }), cell([para([new ImageRun({ data: photo.bytes, transformation: { width: 86, height: 106 } })])], 1836, { borders: headBorders })]])
+          : table([FULL], [[cell(head, FULL, { borders: headBorders })]])];
+
+        const summary = filled('summary');
+        if (summary.length) {
+          content.push(heading('Summary'));
+          summary.forEach(s => content.push(para([run('•  ', 18, accent, true), run(s.text, 18)], 50)));
+        }
+
+        const education = filled('education', ['scoreLabel']);
+        if (education.length) {
+          content.push(heading('Education'));
+          education.forEach((e, i) => {
+            const title = [run(e.school, 20, ink, true)];
+            if (e.score) title.push(run(`   [${e.scoreLabel}: ${e.score}]`, 18, accent, true));
+            if (i === 0 && logo) title.unshift(new ImageRun({ data: logo.bytes, transformation: { width: Math.round(26 * logo.ratio), height: 26 } }), run('   ', 18));
+            const inside = [para(title, 35), para([
+              run(e.degree + (e.degree && e.major ? ' — ' : ''), 18),
+              run(e.major ? 'Major in ' + e.major : '', 18, ink, true),
+              run(e.period ? `   (${e.period})` : '', 16, muted)
+            ], 30)];
+            if (commas(e.courses).length) inside.push(para([run('Focus & Coursework: ' + commas(e.courses).join(' · '), 16)], 0));
+            content.push(table([FULL], [[cell(inside, FULL, {
+              shading: { type: ShadingType.CLEAR, fill: card },
+              margins: { top: 105, bottom: 105, left: 150, right: 150 },
+              borders: { top: line, right: line, bottom: line, left: { style: BorderStyle.SINGLE, size: 18, color: accent } }
+            })]]));
+            content.push(para([], 0));
+          });
+        }
+
+        const skills = filled('skills');
+        if (skills.length) {
+          content.push(heading('Technical Skills'));
+          content.push(table([2650, 7556], skills.map(s => [cell([para([run(s.label, 18, ink, true)])], 2650), cell([para([run(s.items, 18)])], 7556)])));
+        }
+
+        const projectParas = p => [
+          para([run(p.title, 20, ink, true)], 50),
+          ...lines(p.bullets).map(b => para([run('– ' + b, 17)], 38)),
+          ...(p.tech ? [para([run('Tech: ', 17, ink, true), run(p.tech, 17, muted)])] : [])
+        ];
+
+        const experience = filled('experience');
+        if (experience.length) {
+          content.push(heading('Experience'));
+          experience.forEach(x => content.push(
+            para([run(x.title + (x.sub ? ' — ' + x.sub : ''), 20, ink, true)], 30),
+            ...(x.period ? [para([run(x.period, 17, muted)], 30)] : []),
+            ...lines(x.bullets).map(b => para([run('– ' + b, 17)], 38))));
+        }
+
+        const projects = filled('projects');
+        if (projects.length) {
+          content.push(heading('Projects'));
+          const rows = [];
+          for (let i = 0; i < projects.length; i += 2) {
+            const borders = i + 2 < projects.length ? { ...bare, bottom: line } : bare;
+            const margins = { top: 70, bottom: 105, left: 60, right: 150 };
+            rows.push([0, 1].map(n => cell(projects[i + n] ? projectParas(projects[i + n]) : [para([])], 5103, { borders, margins })));
+          }
+          content.push(table([5103, 5103], rows));
+          if (data.moreUrl.trim()) content.push(para([run('More projects & case studies: ', 17, muted), link(href(data.moreUrl), short(data.moreUrl), 17)], 0, { alignment: AlignmentType.RIGHT }));
+        }
+
+        const doc = new Document({
+          background: { color: bg },
+          sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 720, bottom: 720, left: 850, right: 850 } } }, children: content }]
+        });
+        download(await Packer.toBlob(doc), fileName('CV.docx'));
+      }
+
+      /* ---------- START ---------- */
+      applyStyle();
+      renderForm();
+      renderCV();
+      fit();
+      document.fonts?.ready.then(() => { growAll(); fitContent(); fit(); });
+      window.Glass?.refresh();
+    });
+  </script>
+</body>
+
+</html>

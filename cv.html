@@ -363,9 +363,9 @@
       }
 
       nav.nav--cv {
-        justify-content: space-between;
+        justify-content: center;
         padding-inline: .5rem;
-        gap: .4rem
+        gap: .5rem
       }
 
       nav.nav--cv .nav-profile-glass {
@@ -378,7 +378,8 @@
         height: 34px
       }
 
-      .cv-mid-pill {
+      nav.nav--cv .cv-mid-pill {
+        flex: none;
         height: 44px;
         padding: 0 5px
       }
@@ -944,8 +945,8 @@
   <!-- 3-PART GLASS NAVBAR -->
   <nav class="nav nav--cv" aria-label="CV navigation">
     <!-- Left Circle: Home -->
-    <div data-glass data-glass-animate="true" data-glass-shape="circle" data-glass-depth="36" data-glass-blur="1"
-      data-glass-bezel="32" class="nav-profile-glass">
+    <div data-glass data-glass-animate="true" data-glass-shape="circle" data-glass-blur="1"
+      class="nav-profile-glass">
       <a href="index.html" class="nav-profile-link" aria-label="Back to home" title="Back to Portfolio Home">
         <span class="nav-profile-avatar">
           <img src="assets/hero.png" alt="Ye Wont Aung" width="38" height="38"
@@ -955,8 +956,8 @@
     </div>
 
     <!-- Middle pill: style and zoom -->
-    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-depth="36" data-glass-blur="1"
-      data-glass-bezel="32" class="nav-pill cv-mid-pill">
+    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-blur="1"
+      class="nav-pill cv-mid-pill">
       <div class="cv-pill-inner">
         <button type="button" class="nb" data-card="styleCard" aria-expanded="false" aria-label="Style">Aa <span
             class="desktop-only">Style</span></button>
@@ -967,8 +968,8 @@
       </div>
     </div>
 
-    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-depth="36" data-glass-blur="1"
-      data-glass-bezel="32" class="nav-pill cv-right-pill" id="dlGlass">
+    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-blur="1"
+      class="nav-pill cv-right-pill" id="dlGlass">
       <div class="cv-pill-inner">
         <button type="button" class="nb desktop-only" data-export="pdf" aria-label="Save as PDF"
           title="Save as PDF"><svg viewBox="0 0 24 24">
@@ -988,7 +989,7 @@
   </nav>
 
   <div class="cv-card" id="styleCard" data-glass data-glass-animate="true" data-glass-shape="squircle"
-    data-glass-blur="2" data-glass-opacity="0.6" data-glass-adaptive="false" data-glass-depth="32" data-glass-bezel="24"
+    data-glass-blur="2" data-glass-opacity="0.6" data-glass-adaptive="false" 
     data-glass-squish="0.22" data-glass-spectrum="0" role="group" aria-label="Style">
     <h3>Color theme</h3>
     <div class="swatches"><button type="button" class="swatch" data-preset="clean" aria-label="Clean white"
@@ -1014,7 +1015,7 @@
         class="tile" id="btnUploadLogo">UCSY logo</button></div>
   </div>
   <div class="cv-card cv-menu" id="dlMenu" data-glass data-glass-animate="true" data-glass-shape="squircle"
-    data-glass-blur="2" data-glass-opacity="0.6" data-glass-adaptive="false" data-glass-depth="32" data-glass-bezel="24"
+    data-glass-blur="2" data-glass-opacity="0.6" data-glass-adaptive="false" 
     role="group" aria-label="Download CV">
     <button type="button" class="item" data-export="pdf"><i>PDF</i>Save as PDF</button>
     <button type="button" class="item" data-export="docx"><i class="doc">DOC</i>Download DOCX</button>

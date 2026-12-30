@@ -1,0 +1,17 @@
+[
+    {
+        "label": "Projects",
+        "href": "projects.html",
+        "icon": "<path d=\"M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-2H5a2 2 0 0 0-2 2Z\" />"
+    },
+    {
+        "label": "CV maker",
+        "href": "cv-maker.html",
+        "icon": "<path d=\"M14 3H6v18h12V7l-4-4ZM12 11v6M9 14h6\" />"
+    },
+    {
+        "label": "My CV",
+        "href": "cv.html",
+        "icon": "<path d=\"M14 3H6v18h12V7l-4-4ZM9 12h6M9 16h6\" />"
+    }
+]

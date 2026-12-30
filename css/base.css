@@ -301,55 +301,6 @@ html:has(dialog[open]) .snow-glass {
   }
 }
 
-/* Freeze element CSS transitions only while View Transition captures the snapshot */
-:root[data-theme-switching] *,
-:root[data-theme-switching] *::before,
-:root[data-theme-switching] *::after {
-  transition: none !important;
-}
-
-/* Soft-edged circular theme transition (origin and radius are set by js/theme.js).
-   Going dark: the dark page grows out of the button.
-   Going light: the dark page draws back into the button. */
-@property --theme-r {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-:root[data-theme-dir]::view-transition-new(root) {
-  z-index: 2;
-  --feather: 48px; /* same value as `feather` in theme.js */
-  -webkit-mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
-    #000 var(--theme-r),
-    transparent calc(var(--theme-r) + var(--feather)));
-  mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
-    #000 var(--theme-r),
-    transparent calc(var(--theme-r) + var(--feather)));
-}
-
-/* Measurement marker used by js/theme.js on touch devices; never visible */
-::view-transition-group(theme-probe) {
-  animation: none;
-  visibility: hidden;
-}
-
-@keyframes theme-reveal {
-  from { --theme-r: var(--theme-start, -46px); }
-  to   { --theme-r: var(--theme-end); }
-}
-
-@keyframes theme-collapse {
-  from { --theme-r: var(--theme-collapse-start, var(--theme-end)); }
-  to   { --theme-r: -96px; }
-}
-
 /* Remove mobile tap-disambiguation delay */
 .theme-toggle,
 .snow-toggle {
@@ -363,21 +314,9 @@ html:has(dialog[open]) .snow-glass {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Dark to light: old page on top, its circle closing into the button */
-:root[data-theme-dir="to-light"]::view-transition-new(root) {
-  z-index: 1;
-  animation: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-:root[data-theme-dir="to-light"]::view-transition-old(root) {
-  --theme-r: 200vmax; /* fully visible until the animation starts */
-  z-index: 2;
-  animation: none;
-  mix-blend-mode: normal;
-  -webkit-mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
-    #000 var(--theme-r), transparent calc(var(--theme-r) + 48px));
-  mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
-    #000 var(--theme-r), transparent calc(var(--theme-r) + 48px));
+/* While the theme flips, nothing fades behind; only the menu switch keeps moving */
+:root[data-theme-switching] *:not(.theme-switch, .theme-switch i),
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
 }

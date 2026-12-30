@@ -1,16 +1,18 @@
-/* glass.js — refractive glass for any element. No dependencies.
-   HTML:  <div data-glass data-glass-depth="30">…</div>
+/* glass.js — glass for any element. No dependencies.
+   HTML:  <div data-glass>…</div>                       backdrop blur only (default, cheap)
+          <div data-glass data-glass-refractive>…</div>  SVG displacement map (Chromium)
    JS:    const g = Glass.apply(el, {tint:'#000'}); g.set({blur:2}); g.destroy();
           Glass.set({...})  changes the defaults for all glass
           Glass.light(45)   turn the light (degrees, clockwise from the top)
           Glass.refresh()   call after changing border-radius in your own CSS */
 (() => {
   const defaults = {
+    refractive: true, // true = bend the backdrop with an SVG map, false = backdrop blur only
     rim: 0.4,        // rim line width, px
-    depth: 36,       // glass thickness: how strongly it bends, px
-    bezel: 32,       // width of the curved refracting edge, px
+    depth: 30,       // glass thickness: how strongly it bends, px
+    bezel: 22,       // width of the curved refracting edge, px
     spectrum: 0.15,  // colour fringing, 0–1 (0 = cheapest)
-    blur: 0.5,       // px
+    blur: 2,         // px
     tint: null,      // null = follows the theme (CSS vars --lg-tint / --lg-op)
     opacity: 0,      // tint opacity, 0–1 (0 = no tint). null = let CSS vars decide
     saturate: 1.25,  // backdrop saturation behind the glass, 1 = off
@@ -25,7 +27,9 @@
     spread: 8,       // px, how far the white glow spreads inward from the top and bottom edges
     glow: 1,         // brightness of that white glow (2 = twice as strong)
     darkArc: 74,     // degrees the black rim wraps from the middle of each side (60 = the old length)
-    squish: 1,       // strength of the press/tap jelly (needs animate), 0 = off
+    squish: 0.5,       // strength of the press/tap jelly (needs animate), 0 = off
+    spring: 0.5,       // bounciness, 0 = no overshoot, 1 = full wobble
+    pull: 1,         // how far dragging moves the glass itself; 0 = your own code moves it
     animate: false,  // water-drop press and drag: data-glass-animate on the element
     adaptive: true,  // switch text/icons black or white to match what's underneath
     shape: 'pill',   // pill | apple (Apple continuous) | classic (same as pill) | circle | squircle | rounded | square | custom
@@ -142,6 +146,7 @@ box-shadow:
 .lg.lg[data-glass-over] img[data-glass-part=ink]{filter:brightness(0)}`;
   style.textContent += `
 .lg[data-glass-over]{transition:color .2s}
+.lg[data-glass-over] img[data-glass-icon]{transition:filter .2s}
 .lg[data-glass-over=light]{color:var(--lg-ink,#101014)!important}
 .lg[data-glass-over=dark]{color:var(--lg-paper,#fff)!important}
 .lg[data-glass-over] :not([data-glass-keep],[data-glass-keep] *,.active,.active *){color:inherit!important}
@@ -163,7 +168,7 @@ box-shadow:
   const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const colours = new Map();
   let toneFrame = 0;
-  let sampler; const blocked = new WeakSet();   // separate canvas: it can get tainted
+  const thumbs = new WeakMap(), THUMB = 128;    // img -> small pixel copy, read once
 
   function parse(css) {   // any CSS colour -> brightness and alpha
     let c = colours.get(css);
@@ -177,6 +182,23 @@ box-shadow:
       colours.set(css, c);
     }
     return c;
+  }
+
+  function thumb(img) {
+    const src = img.currentSrc || img.src;
+    let t = thumbs.get(img);
+    if (t?.src !== src) {
+      t = { src, data: null };                     // stays null if cross-origin
+      const c = document.createElement('canvas');  // own canvas: it can get tainted
+      c.width = c.height = THUMB;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      try {
+        ctx.drawImage(img, 0, 0, THUMB, THUMB);
+        t.data = ctx.getImageData(0, 0, THUMB, THUMB).data;
+      } catch {}
+      thumbs.set(img, t);
+    }
+    return t.data;
   }
 
   // Brightness of the image pixel at a screen point, following object-fit and object-position.
@@ -196,17 +218,10 @@ box-shadow:
     const sx = (x - r.left - offset(px, r.width - dw)) / dw * nw;
     const sy = (y - r.top - offset(py, r.height - dh)) / dh * nh;
     if (sx < 0 || sy < 0 || sx >= nw || sy >= nh) return null;   // empty area around the picture
-    try {
-      sampler ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      sampler.clearRect(0, 0, 1, 1);
-      sampler.drawImage(img, sx, sy, 1, 1, 0, 0, 1, 1);
-      const [R, G, B, A] = sampler.getImageData(0, 0, 1, 1).data;
-      return A > 128 ? (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255 : null;
-    } catch {                                            // cross-origin: skip it from now on
-      blocked.add(img);
-      sampler = null;
-      return null;
-    }
+    const d = thumb(img);
+    if (!d) return null;
+    const i = ((sy / nh * THUMB | 0) * THUMB + (sx / nw * THUMB | 0)) * 4;
+    return d[i + 3] > 128 ? (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255 : null;
   }
 
   function gradientLuma(bg) {   // average brightness of a CSS gradient's colour stops
@@ -217,34 +232,50 @@ box-shadow:
   }
 
   // Backgrounds are read once per pass: many sample points land on the same elements.
-  function bgLuma(e, memo) {
-    let l = memo.get(e);
-    if (l === undefined) {
+  function bgLayer(e, memo) {   // { l: brightness, a: alpha } or null
+    let v = memo.get(e);
+    if (v === undefined) {
       const cs = getComputedStyle(e);
-      l = gradientLuma(cs.backgroundImage);
-      if (l === null) {
+      const g = gradientLuma(cs.backgroundImage);
+      if (g !== null) v = { l: g, a: 1 };
+      else {
         const c = parse(cs.backgroundColor);
-        l = c.alpha > 0.5 ? c.luma : null;
+        v = c.alpha > 0.02 ? { l: c.luma, a: c.alpha } : null;
       }
-      memo.set(e, l);
+      memo.set(e, v);
     }
-    return l;
+    return v;
   }
 
+  function pageLuma(memo) {     // what shows where nothing else paints
+    for (const e of [document.body, document.documentElement]) {
+      const v = bgLayer(e, memo);
+      if (v && v.a > 0.5) return v.l;
+    }
+    const scheme = getComputedStyle(document.documentElement).colorScheme;
+    const dark = scheme.includes('dark') &&
+      (!scheme.includes('light') || matchMedia('(prefers-color-scheme: dark)').matches);
+    return dark ? 0 : 1;
+  }
+
+  // Walks down the stack behind the glass, blending translucent layers until opaque.
   function lumaAt(node, x, y, memo) {
-    let below = false;
+    let below = false, sum = 0, left = 1;
     for (const e of document.elementsFromPoint(x, y)) {
       if (node.contains(e)) { below = true; continue; }
       if (!below) continue;                    // skip anything covering the glass
-      if (e.dataset.tone) return e.dataset.tone === 'dark' ? 0 : 1;
-      if (e.tagName === 'IMG' && e.complete && e.naturalWidth && !blocked.has(e)) {
+      if (e.dataset.tone) return sum + left * (e.dataset.tone === 'dark' ? 0 : 1);
+      if (e.tagName === 'IMG' && e.complete && e.naturalWidth) {
         const l = imageLuma(e, x, y);
-        if (l !== null) return l;
+        if (l !== null) return sum + left * l;
       }
-      const bg = bgLuma(e, memo);
-      if (bg !== null) return bg;
+      const bg = bgLayer(e, memo);
+      if (!bg) continue;
+      sum += left * bg.a * bg.l;
+      left *= 1 - bg.a;
+      if (left < 0.05) return sum / (1 - left);
     }
-    return below ? 1 : null;
+    return below ? sum + left * pageLuma(memo) : null;
   }
 
   // ---- per-letter contrast ----
@@ -265,7 +296,7 @@ box-shadow:
 
   // Which colour this box needs, or null if the element's own colour already suits it.
   function partColour(node, r, tone, memo) {
-    const found = [.25, .5, .75]
+    const found = (r.width < 24 ? [.5] : [.25, .5, .75])   // one sample is enough for a letter
       .map(p => lumaAt(node, r.left + r.width * p, r.top + r.height / 2, memo))
       .filter(v => v !== null);
     if (!found.length) return null;
@@ -513,7 +544,7 @@ box-shadow:
     const o = { ...defaults };
     for (const k in defaults) {
       const v = node.dataset['glass' + k[0].toUpperCase() + k.slice(1)];
-      if (v !== undefined) o[k] = k === 'tint' || k === 'shape' ? v : k === 'adaptive' || k === 'animate' ? v !== 'false' : +v;
+      if (v !== undefined) o[k] = k === 'tint' || k === 'shape' ? v : typeof defaults[k] === 'boolean' ? v !== 'false' : +v;
     }
     return Object.assign(o, own);
   }
@@ -526,6 +557,8 @@ box-shadow:
     item.adaptive = o.adaptive;
     item.animate = o.animate;
     item.squish = o.squish;
+    item.spring = Math.min(1, Math.max(0, o.spring));
+    item.pull = o.pull;
     // let a finger drag the glass instead of scrolling the page (scrollers keep scrolling)
     const scrolls = node.scrollWidth > node.clientWidth + 1;
     s.touchAction = o.animate && !scrolls ? (node.offsetHeight > 120 ? 'pan-y' : 'none') : '';
@@ -563,11 +596,15 @@ box-shadow:
       : typeof shape.radius === 'function' ? shape.radius(w, h) : shape.radius;
     if (cap) s.borderRadius = `${cap.rx}px / ${cap.ry}px`;
     else if (radius !== null) s.borderRadius = radius;
-    if (!refracts) {
-      const v = `blur(${Math.max(o.blur, 6)}px) saturate(${Math.max(o.saturate, 1.2)}) brightness(var(--lg-bright,1))`;
+    const sat = ' saturate(var(--lg-sat,1)) brightness(var(--lg-bright,1))';   // vars: theme changes apply live
+    if (!o.refractive || !refracts) {
+      dropFilter(item);   // free the SVG filter if this glass was refractive before
+      // refraction asked for but unsupported: frost a bit more so it still reads as glass
+      const v = `blur(${o.refractive ? Math.max(o.blur, 6) : o.blur}px)${sat}`;
       s.backdropFilter = s.webkitBackdropFilter = v;
       return;
     }
+    s.webkitBackdropFilter = '';
     const raw = getComputedStyle(node).borderTopLeftRadius;
     let r = parseFloat(raw) || 0;
     if (raw.includes('%')) r = r / 100 * Math.min(w, h);
@@ -575,7 +612,6 @@ box-shadow:
     let ry = r;
     if (cap) { r = cap.rx; ry = cap.ry; }
     const key = [w, h, r, ry, o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain, o.ring].join();
-    const sat = ' saturate(var(--lg-sat,1)) brightness(var(--lg-bright,1))';   // vars: theme changes apply live
     if (key === item.key) { s.backdropFilter = `url(#${item.fid})${sat}`; return; }   // tint, ink, saturate cost nothing
 
     const optics = [o.corner, o.bezel, o.depth, o.blur, o.spectrum, o.edge, o.edgeWidth, o.edgeSat, o.edgeGain, o.ring].join();
@@ -600,6 +636,12 @@ box-shadow:
     item.key = key;
     item.fid = f.id;
     s.backdropFilter = `url(#${f.id})${sat}`;
+  }
+
+  function dropFilter(item) {
+    clearTimeout(item.timer);
+    if (item.key) release(item.key);
+    item.key = item.fid = item.optics = '';
   }
 
   // Batch all work into one animation frame.
@@ -683,29 +725,47 @@ box-shadow:
     const dt = Math.max(0, Math.min((now - dropTime) / 1000, 0.1));
     const steps = Math.max(1, Math.ceil(dt / 0.016)), h = dt / steps;
     dropTime = now;
+    let busy = false;
     drops.forEach((d, node) => {
       if (d.release && now >= d.until) {   // a quick tap still gets its full swell first
         d.release = false;
         d.to = [0, 0, 1, 1];
-        wobble(d, 3.6 * d.z);
+        wobble(d, 3.6 * d.z * (items.get(node)?.spring ?? 1));
       }
-      let moving = held?.node === node || d.release;
+      const item = items.get(node), spring = item?.spring ?? 1;
+      let moving = d.release;
+      if (d.follow) {   // pull 0: stretch by pointer speed, relaxing when it stops
+        const fade = Math.exp(-dt / 0.08);
+        d.vx *= fade; d.vy *= fade;
+        const q = item?.squish ?? 1;
+        const ax = Math.tanh(Math.abs(d.vx) / 900), ay = Math.tanh(Math.abs(d.vy) / 900);
+        const g = 1 + (d.follow - 1) * q;
+        d.to = [0, 0, g + (0.18 * ax - 0.09 * ay) * q, g + (0.18 * ay - 0.09 * ax) * q];
+        if (ax > 0.01 || ay > 0.01) moving = true;
+        else d.vx = d.vy = 0;
+      }
       for (let i = 0; i < 4; i++) {   // under-damped spring = the liquid wobble
         const k = d.jelly ? JELLY_K[i] : 380, c = d.jelly ? JELLY_C[i] : 17;
+        const root = Math.sqrt(k), base = c / (2 * root);
+        const damp = 2 * (1 - (1 - base) * spring) * root;   // spring 0 = critically damped
         for (let n = 0; n < steps; n++) {
-          d.v[i] += (k * (d.to[i] - d.p[i]) - c * d.v[i]) * h;
+          d.v[i] += (k * (d.to[i] - d.p[i]) - damp * d.v[i]) * h;
           d.p[i] += d.v[i] * h;
         }
         const eps = i < 2 ? 0.1 : 0.002;
         if (Math.abs(d.v[i]) > eps * 10 || Math.abs(d.to[i] - d.p[i]) > eps) moving = true;
       }
-      if (!moving || !node.isConnected) return rest(node);
+      const holding = held?.node === node;
+      if (!node.isConnected || (!moving && !holding)) return rest(node);
+      if (moving) busy = true;
+      else { d.p = d.to.slice(); d.v.fill(0); }   // settled under a still finger: draw once, then sleep
       node.style.translate = `calc(${d.bx} + ${d.p[0]}px) calc(${d.by} + ${d.p[1]}px)`;
       node.style.scale = `${d.p[2]} ${d.p[3]}`;
       const press = d.sx > 1 ? Math.min(1, Math.max(0, (d.p[2] - 1) / (d.sx - 1))) : 0;
-      node.style.setProperty('--lg-press', press.toFixed(2));
+      const p = press.toFixed(2);
+      if (p !== d.press) node.style.setProperty('--lg-press', d.press = p);   // avoids shadow repaints
     });
-    dropFrame = drops.size ? requestAnimationFrame(tick) : 0;
+    dropFrame = busy ? requestAnimationFrame(tick) : 0;
   }
 
   const wobble = (d, kick = 2.4) => { d.v[2] += kick; d.v[3] -= kick; };
@@ -724,10 +784,11 @@ box-shadow:
     d.z = Math.min(1, Math.max(0.3, 200 / Math.max(w, h))) * q;   // big cards wobble less
     d.jelly = true;
     d.release = false;
+    d.follow = 0;
     d.until = performance.now() + 130;
     d.to = [0, 0, d.sx, 1 + Math.min(0.18, 9 / h) * q];
-    wobble(d, 1.4 * d.z);   // instant squash on contact
-    held = { node, id: e.pointerId, x: e.clientX, y: e.clientY, drag: false };
+    wobble(d, 1.4 * d.z * items.get(node).spring);   // instant squash on contact
+    held = { node, id: e.pointerId, x: e.clientX, y: e.clientY, drag: false, grow: grow(node) };
   }, passive);
 
   addEventListener('pointermove', e => {
@@ -735,33 +796,48 @@ box-shadow:
     // ignore finger jitter, so a tap stays a tap
     if (!held.drag && Math.hypot(e.clientX - held.x, e.clientY - held.y) < 6) return;
     held.drag = true;
-    const d = dropFor(held.node), g = grow(held.node), limit = 14;
+    const d = dropFor(held.node), limit = 14;
+    const { squish: q, pull } = items.get(held.node);
     d.jelly = false;   // drag keeps the original spring
+    d.release = false;
+    if (!pull) {
+      const t = e.timeStamp, last = held.last || { x: held.x, y: held.y, t: t - 16 };
+      const s = Math.max(8, t - last.t) / 1000;
+      d.follow = held.grow;
+      d.vx = (e.clientX - last.x) / s;
+      d.vy = (e.clientY - last.y) / s;
+      held.last = { x: e.clientX, y: e.clientY, t };
+      return;
+    }
+    d.follow = 0;
+    const g = 1 + (held.grow - 1) * q;
     const x = limit * Math.tanh((e.clientX - held.x) / 60);   // rubber band
     const y = limit * Math.tanh((e.clientY - held.y) / 60);
     const ax = Math.abs(x) / limit, ay = Math.abs(y) / limit;
-    d.to = [x, y, g + 0.18 * ax - 0.09 * ay, g + 0.18 * ay - 0.09 * ax];
+    d.to = [x * pull, y * pull, g + (0.18 * ax - 0.09 * ay) * q, g + (0.18 * ay - 0.09 * ax) * q];
   }, passive);
 
   const letGo = e => {
     if (!held || e.pointerId !== held.id) return;
     const d = dropFor(held.node);
-    if (held.drag) { d.to = [0, 0, 1, 1]; wobble(d); }
+    d.follow = 0;
+    if (held.drag) { d.to = [0, 0, 1, 1]; wobble(d, 2.4 * items.get(held.node).squish * items.get(held.node).spring); }
     else d.release = true;
     held = null;
   };
   addEventListener('pointerup', letGo, passive);
   addEventListener('pointercancel', letGo, passive);
+  addEventListener('blur', () => held && letGo({ pointerId: held.id }));   // tab switch mid-press
 
   addEventListener('click', e => {   // keyboard activation has no pointer
     if (e.detail !== 0 || calm.matches) return;
     const node = findDrop(e.target);
-    if (node) { const d = dropFor(node); d.jelly = true; wobble(d, 3 * items.get(node).squish); }
+    if (node) { const d = dropFor(node); d.jelly = true; const it = items.get(node); wobble(d, 3 * it.squish * it.spring); }
   }, passive);
 
   const refresh = () => { items.forEach((_, node) => queue(node)); checkTones(); };
   window.Glass = {
-    apply, refresh, light, defaults, refracts, version: 'rim-orig-15',
+    apply, refresh, light, defaults, refracts, version: 'rim-orig-16',
     set(next) { Object.assign(defaults, next); refresh(); }
   };
 
