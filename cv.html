@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="Curriculum Vitae of Ye Wont Aung — Full-Stack Developer, Knowledge Engineering at UCSY." />
+  <meta name="description"
+    content="Curriculum Vitae of Ye Wont Aung — Full-Stack Developer, Knowledge Engineering at UCSY." />
   <title>Ye Wont Aung | CV</title>
   <link rel="icon" href="assets/favicon.svg" />
 
@@ -16,7 +18,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap"
+    rel="stylesheet" />
 
   <style>
     :root {
@@ -42,7 +46,7 @@
       pointer-events: none;
     }
 
-    nav.nav--cv > * {
+    nav.nav--cv>* {
       pointer-events: auto;
     }
 
@@ -120,66 +124,349 @@
       flex-shrink: 0;
     }
 
-    nav.nav--cv button{font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
-    .nb{height:34px;min-width:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .18s,transform .18s}
-    .nb:hover,.nb[aria-expanded="true"]{background:color-mix(in srgb,currentColor 10%,transparent)}
-    .nb:active{transform:scale(.95)}
-    .nb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-    #zoomLevel{min-width:56px;padding:0;font-variant-numeric:tabular-nums}
-    .mobile-only{display:none!important}
+    nav.nav--cv button {
+      font: 600 13px "Plus Jakarta Sans", system-ui, sans-serif;
+      cursor: pointer
+    }
 
-    /* Pop-over cards with an iOS 27 style rim: white top/bottom, dark left/right */
-    .cv-card{--ink:#1d1d1f;--fill:rgba(0,0,0,.06);--glass:rgba(255,255,255,.66);--rim:255 255 255/.95;--side:0 0 0/.16;position:fixed;z-index:3001;width:272px;max-height:calc(100dvh - 96px);overflow:auto;box-sizing:border-box;padding:16px;border-radius:26px;corner-shape:squircle;color:var(--ink);background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1px .6px rgb(var(--rim)),inset 0 -1px .6px rgb(var(--rim)),inset 1px 0 .5px rgb(var(--side)),inset -1px 0 .5px rgb(var(--side)),inset 0 0 14px rgb(255 255 255/.18),0 14px 38px rgb(0 0 0/.18);font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .18s,transform .34s cubic-bezier(.3,1.3,.5,1),visibility .34s}
-    @supports (corner-shape:squircle){.cv-card{border-radius:40px}}
-    .cv-card.open{opacity:1;visibility:visible;transform:scale(1)}
-    [data-theme="dark"] .cv-card{--ink:#f5f5f7;--fill:rgba(255,255,255,.11);--glass:rgba(30,30,34,.64);--rim:255 255 255/.36;--side:0 0 0/.5}
-    .cv-card h3{margin:14px 0 8px;font-size:12px;opacity:.65}
-    .cv-card h3:first-child{margin-top:0}
-    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-    .tile{min-height:38px;border:0;border-radius:15px;corner-shape:squircle;background:var(--fill);color:var(--ink);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
-    .tile[aria-pressed="true"]{background:#0071e3;color:#fff;-webkit-text-fill-color:#fff}
-    .swatches{display:flex;justify-content:space-between}
-    .swatch{width:38px;height:38px;border-radius:50%;border:1px solid rgba(128,128,128,.4);cursor:pointer;background:var(--b);position:relative}
-    .swatch::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--a)}
-    .swatch[aria-pressed="true"]{outline:2.5px solid #0071e3;outline-offset:2px}
-    /* Concentric corners: menu 28 = item 22 + 6 padding */
-    .cv-card.cv-menu{width:208px;padding:6px;border-radius:28px}
-    /* Glass menu: tint follows the theme so the labels stay readable */
-    .cv-card.cv-menu{--lg-tint:#fff;--lg-shadow:0 14px 38px rgb(0 0 0/.18);user-select:none;-webkit-user-select:none}
-    /* [data-theme="dark"] .cv-card.cv-menu{--lg-tint:#1e1e22} */
-    /* Fixed label colours, so the glass needs no adaptive tone */
-    .cv-card.cv-menu .item{color:#1d1d1f!important;-webkit-text-fill-color:#1d1d1f!important}
-    /* [data-theme="dark"] .cv-card.cv-menu .item,.dark .cv-card.cv-menu .item{color:#f5f5f7!important;-webkit-text-fill-color:#f5f5f7!important} */
-    .cv-card.cv-menu .item i{color:#fff!important;-webkit-text-fill-color:#fff!important}
-    .dark .cv-card.cv-menu{--lg-tint:#1e1e22}
-    .item{width:100%;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:22px;corner-shape:squircle;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
-    .item:hover,.item:focus-visible{background:var(--fill)}
-    .item i{width:28px;height:28px;border-radius:10px;corner-shape:squircle;display:grid;place-items:center;font:800 8px system-ui;font-style:normal;background:#0071e3;color:#fff}
-    .item i.doc{background:#8e8e93}
-    nav.nav--cv .nb{color:var(--text,#1d1d1f);-webkit-text-fill-color:currentColor}
-    [data-theme="dark"] nav.nav--cv .nb,[data-theme="dark"] nav.nav--cv .pill-sep{color:var(--text,#f5f5f7)}
-    @media (max-width:760px){
-      .desktop-only{display:none!important}
-      .mobile-only{display:inline-flex!important}
-      nav.nav--cv{justify-content:space-between;padding-inline:.5rem;gap:.4rem}
-      nav.nav--cv .nav-profile-glass{width:44px;height:44px}
-      nav.nav--cv .nav-profile-link{width:34px;height:34px}
-      .cv-mid-pill{height:44px;padding:0 5px}
+    .nb {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background .18s, transform .18s
+    }
+
+    .nb:hover,
+    .nb[aria-expanded="true"] {
+      background: color-mix(in srgb, currentColor 10%, transparent)
+    }
+
+    .nb:active {
+      transform: scale(.95)
+    }
+
+    .nb svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    #zoomLevel {
+      min-width: 56px;
+      padding: 0;
+      font-variant-numeric: tabular-nums
+    }
+
+    .mobile-only {
+      display: none !important
+    }
+
+    /* Pop-over cards. glass.js draws the glass, rim, shadow and squircle corners. */
+    .cv-card {
+      --ink: #1d1d1f;
+      --fill: rgba(0, 0, 0, .06);
+      --lg-tint: #fff;
+      --lg-shadow: 0 14px 38px rgb(0 0 0/.18);
+      position: fixed;
+      z-index: 3001;
+      width: 272px;
+      max-height: calc(100dvh - 96px);
+      overflow: auto;
+      box-sizing: border-box;
+      padding: 18px;
+      color: var(--ink);
+      -webkit-text-fill-color: var(--ink);
+      font: 600 13px "Plus Jakarta Sans", system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(calc(var(--from-x, 0px)*.4), calc(var(--from-y, 0px)*.4)) scale(.6);
+      transition: opacity .18s, transform .34s cubic-bezier(.3, 1.3, .5, 1), visibility .34s
+    }
+
+    .cv-card.open {
+      opacity: 1;
+      visibility: visible;
+      transform: none
+    }
+
+    /* The big card opens with a short, small move: less for its backdrop filter to redraw */
+    #styleCard {
+      transform: translate(calc(var(--from-x, 0px)*.08), calc(var(--from-y, 0px)*.08)) scale(.92);
+      transition: opacity .14s, transform .18s ease-out, visibility .18s
+    }
+
+    #styleCard.open {
+      transform: none
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      .cv-card,
+      #styleCard {
+        transform: none;
+        transition: none
+      }
+    }
+
+    .cv-card h3 {
+      margin: 14px 0 8px;
+      font-size: 12px;
+      opacity: .65
+    }
+
+    .cv-card h3:first-child {
+      margin-top: 0
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px
+    }
+
+    .tiles.two {
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    .tile {
+      min-height: 38px;
+      border: 0;
+      border-radius: 19px;
+      corner-shape: squircle;
+      background: var(--fill);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .tile[aria-pressed="true"] {
+      background: #0071e3;
+      color: #fff;
+      -webkit-text-fill-color: #fff
+    }
+
+    .swatches {
+      display: flex;
+      justify-content: space-between
+    }
+
+    .swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 19px;
+      corner-shape: squircle;
+      border: 1px solid rgba(128, 128, 128, .4);
+      cursor: pointer;
+      background: var(--b);
+      position: relative
+    }
+
+    .swatch::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      corner-shape: squircle;
+      background: var(--a)
+    }
+
+    .swatch[aria-pressed="true"] {
+      outline: 2.5px solid #0071e3;
+      outline-offset: 2px
+    }
+
+    /* Menu: squircle radius 30, minus 6 padding = 24 for the items */
+    .cv-card.cv-menu {
+      width: 208px;
+      padding: 6px
+    }
+
+    .cv-card.cv-menu .item {
+      color: #1d1d1f;
+      -webkit-text-fill-color: #1d1d1f
+    }
+
+    .cv-card.cv-menu .item i {
+      color: #fff;
+      -webkit-text-fill-color: #fff
+    }
+
+    .item {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 24px;
+      corner-shape: squircle;
+      background: transparent;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .item:hover,
+    .item:focus-visible {
+      background: var(--fill)
+    }
+
+    .item i {
+      width: 28px;
+      height: 28px;
+      border-radius: 12px;
+      corner-shape: squircle;
+      display: grid;
+      place-items: center;
+      font: 800 8px system-ui;
+      font-style: normal;
+      background: #0071e3
+    }
+
+    .item i.doc {
+      background: #8e8e93
+    }
+
+    nav.nav--cv .nb {
+      color: var(--text, #1d1d1f);
+      -webkit-text-fill-color: currentColor
+    }
+
+    [data-theme="dark"] nav.nav--cv .nb,
+    [data-theme="dark"] nav.nav--cv .pill-sep {
+      color: var(--text, #f5f5f7)
+    }
+
+    @media (max-width:760px) {
+      .desktop-only {
+        display: none !important
+      }
+
+      .mobile-only {
+        display: inline-flex !important
+      }
+
+      nav.nav--cv {
+        justify-content: space-between;
+        padding-inline: .5rem;
+        gap: .4rem
+      }
+
+      nav.nav--cv .nav-profile-glass {
+        width: 44px;
+        height: 44px
+      }
+
+      nav.nav--cv .nav-profile-link {
+        width: 34px;
+        height: 34px
+      }
+
+      .cv-mid-pill {
+        height: 44px;
+        padding: 0 5px
+      }
+
       /* Only the download trigger is left here, so the glass is a circle */
-      nav.nav--cv .cv-right-pill{flex:none;width:44px;min-width:0;height:44px;padding:0;border-radius:50%;justify-content:center}
-      nav.nav--cv .cv-right-pill .nb{width:34px;padding:0}
+      nav.nav--cv .cv-right-pill {
+        flex: none;
+        width: 44px;
+        min-width: 0;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        justify-content: center
+      }
+
+      nav.nav--cv .cv-right-pill .nb {
+        width: 34px;
+        padding: 0
+      }
     }
 
     /* PAGE STAGE + ZOOM */
-    .page-wrap{width:100%;display:flex;justify-content:center;position:relative;z-index:2;padding:0 10px}
-    .cv-stage-slot{position:relative;display:flex;align-items:center;justify-content:center}
-    .cv-stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-    .cv-stage::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg,#fff) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
-    .cv-stage.is-zoomed{position:fixed;inset:0;width:auto;height:auto;overflow:hidden;touch-action:none}
-    .cv-stage.is-dim::before{opacity:1;visibility:visible}
-    body.cv-zoomed{overflow:hidden}
-    body.cv-zoomed .page-wrap{z-index:2500}
-    body.cv-zoomed nav.nav--cv{z-index:2600}
+    .page-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      padding: 0 10px
+    }
+
+    .cv-stage-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .cv-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none
+    }
+
+    .cv-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--bg, #fff) 70%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s, visibility .3s
+    }
+
+    .cv-stage.is-zoomed {
+      position: fixed;
+      inset: 0;
+      width: auto;
+      height: auto;
+      overflow: hidden;
+      touch-action: none
+    }
+
+    .cv-stage.is-dim::before {
+      opacity: 1;
+      visibility: visible
+    }
+
+    body.cv-zoomed {
+      overflow: hidden
+    }
+
+    body.cv-zoomed .page-wrap {
+      z-index: 2500
+    }
+
+    body.cv-zoomed nav.nav--cv {
+      z-index: 2600
+    }
 
     /* ISOLATED A4 CV TEMPLATE */
     #cvPage,
@@ -204,12 +491,18 @@
       overflow: hidden;
       text-align: left;
       transform-origin: center center;
-      box-shadow: 0 12px 36px rgba(15,23,42,.16);
+      box-shadow: 0 12px 36px rgba(15, 23, 42, .16);
       cursor: zoom-in;
     }
 
-    .cv-stage.is-zoomed #cvPage{cursor:grab;will-change:transform}
-    .cv-stage.is-panning #cvPage{cursor:grabbing}
+    .cv-stage.is-zoomed #cvPage {
+      cursor: grab;
+      will-change: transform
+    }
+
+    .cv-stage.is-panning #cvPage {
+      cursor: grabbing
+    }
 
     #cvPage a,
     #cvPage label.photo-label,
@@ -594,19 +887,35 @@
         size: A4;
         margin: 0;
       }
+
+      *,
+      *::before,
+      *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html,
       body {
         background: var(--cv-bg) !important;
+      }
+
+      body {
+        margin: 0 !important;
         padding: 0 !important;
       }
+
       .bg-decor,
       canvas,
       nav.nav--cv,
       .cv-card {
         display: none !important;
       }
+
       .page-wrap {
         padding: 0 !important;
       }
+
       .cv-stage-slot,
       .cv-stage {
         position: static !important;
@@ -618,6 +927,7 @@
         background: transparent !important;
         backdrop-filter: none !important;
       }
+
       #cvPage {
         transform: none !important;
         margin: 0;
@@ -627,14 +937,15 @@
     }
   </style>
 </head>
+
 <body>
   <div class="bg-decor" aria-hidden="true"></div>
 
   <!-- 3-PART GLASS NAVBAR -->
   <nav class="nav nav--cv" aria-label="CV navigation">
     <!-- Left Circle: Home -->
-    <div data-glass data-glass-animate="true" data-glass-shape="circle" data-glass-depth="36" data-glass-blur="1" data-glass-bezel="32"
-      class="nav-profile-glass">
+    <div data-glass data-glass-animate="true" data-glass-shape="circle" data-glass-depth="36" data-glass-blur="1"
+      data-glass-bezel="32" class="nav-profile-glass">
       <a href="index.html" class="nav-profile-link" aria-label="Back to home" title="Back to Portfolio Home">
         <span class="nav-profile-avatar">
           <img src="assets/hero.png" alt="Ye Wont Aung" width="38" height="38"
@@ -644,9 +955,11 @@
     </div>
 
     <!-- Middle pill: style and zoom -->
-    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-depth="36" data-glass-blur="1" data-glass-bezel="32" class="nav-pill cv-mid-pill">
+    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-depth="36" data-glass-blur="1"
+      data-glass-bezel="32" class="nav-pill cv-mid-pill">
       <div class="cv-pill-inner">
-        <button type="button" class="nb" data-card="styleCard" aria-expanded="false" aria-label="Style">Aa <span class="desktop-only">Style</span></button>
+        <button type="button" class="nb" data-card="styleCard" aria-expanded="false" aria-label="Style">Aa <span
+            class="desktop-only">Style</span></button>
         <span class="pill-sep" aria-hidden="true"></span>
         <button type="button" class="nb" id="zoomOut" aria-label="Zoom out">−</button>
         <button type="button" class="nb" id="zoomLevel" title="Fit page">Fit</button>
@@ -654,24 +967,55 @@
       </div>
     </div>
 
-    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-depth="36" data-glass-blur="1" data-glass-bezel="32" class="nav-pill cv-right-pill" id="dlGlass">
+    <div data-glass data-glass-animate="true" data-glass-squish="0.22" data-glass-depth="36" data-glass-blur="1"
+      data-glass-bezel="32" class="nav-pill cv-right-pill" id="dlGlass">
       <div class="cv-pill-inner">
-        <button type="button" class="nb desktop-only" data-export="pdf" aria-label="Save as PDF" title="Save as PDF"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>PDF</button>
+        <button type="button" class="nb desktop-only" data-export="pdf" aria-label="Save as PDF"
+          title="Save as PDF"><svg viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />
+          </svg>PDF</button>
         <span class="pill-sep desktop-only" aria-hidden="true"></span>
-        <button type="button" class="nb desktop-only" data-export="docx" aria-label="Download DOCX" title="Download DOCX"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>DOCX</button>
-        <button type="button" class="nb mobile-only" data-card="dlMenu" aria-expanded="false" aria-label="Download CV"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg></button>
+        <button type="button" class="nb desktop-only" data-export="docx" aria-label="Download DOCX"
+          title="Download DOCX"><svg viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />
+          </svg>DOCX</button>
+        <button type="button" class="nb mobile-only" data-card="dlMenu" aria-expanded="false"
+          aria-label="Download CV"><svg viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M5 21h14" />
+          </svg></button>
       </div>
     </div>
   </nav>
 
-  <div class="cv-card" id="styleCard" role="group" aria-label="Style">
-    <h3>Color theme</h3><div class="swatches"><button type="button" class="swatch" data-preset="clean" aria-label="Clean white" title="Clean white" style="--b:#fff;--a:#9f1239" aria-pressed="true"></button><button type="button" class="swatch" data-preset="warm" aria-label="Warm paper" title="Warm paper" style="--b:#f5f0e6;--a:#b45309" aria-pressed="false"></button><button type="button" class="swatch" data-preset="slate" aria-label="Cool slate" title="Cool slate" style="--b:#e2e8f0;--a:#0369a1" aria-pressed="false"></button><button type="button" class="swatch" data-preset="navy" aria-label="Classic navy" title="Classic navy" style="--b:#dbeafe;--a:#1d4ed8" aria-pressed="false"></button><button type="button" class="swatch" data-preset="dark" aria-label="Dark" title="Dark" style="--b:#0f172a;--a:#38bdf8" aria-pressed="false"></button></div>
-    <h3>Font</h3><div class="tiles"><button type="button" class="tile" data-font="'Plus Jakarta Sans', sans-serif" style="font-family:'Plus Jakarta Sans', sans-serif" aria-pressed="true">Jakarta</button><button type="button" class="tile" data-font="'Inter', sans-serif" style="font-family:'Inter', sans-serif" aria-pressed="false">Inter</button><button type="button" class="tile" data-font="'DM Sans', sans-serif" style="font-family:'DM Sans', sans-serif" aria-pressed="false">DM Sans</button><button type="button" class="tile" data-font="'Lato', sans-serif" style="font-family:'Lato', sans-serif" aria-pressed="false">Lato</button><button type="button" class="tile" data-font="'Source Serif 4', Georgia, serif" style="font-family:'Source Serif 4', Georgia, serif" aria-pressed="false">Serif</button></div>
+  <div class="cv-card" id="styleCard" data-glass data-glass-animate="true" data-glass-shape="squircle"
+    data-glass-blur="2" data-glass-opacity="0.6" data-glass-adaptive="false" data-glass-depth="32" data-glass-bezel="24"
+    data-glass-squish="0.22" data-glass-spectrum="0" role="group" aria-label="Style">
+    <h3>Color theme</h3>
+    <div class="swatches"><button type="button" class="swatch" data-preset="clean" aria-label="Clean white"
+        title="Clean white" style="--b:#fff;--a:#9f1239" aria-pressed="true"></button><button type="button"
+        class="swatch" data-preset="warm" aria-label="Warm paper" title="Warm paper" style="--b:#f5f0e6;--a:#b45309"
+        aria-pressed="false"></button><button type="button" class="swatch" data-preset="slate" aria-label="Cool slate"
+        title="Cool slate" style="--b:#e2e8f0;--a:#0369a1" aria-pressed="false"></button><button type="button"
+        class="swatch" data-preset="navy" aria-label="Classic navy" title="Classic navy" style="--b:#dbeafe;--a:#1d4ed8"
+        aria-pressed="false"></button><button type="button" class="swatch" data-preset="dark" aria-label="Dark"
+        title="Dark" style="--b:#0f172a;--a:#38bdf8" aria-pressed="false"></button></div>
+    <h3>Font</h3>
+    <div class="tiles"><button type="button" class="tile" data-font="'Plus Jakarta Sans', sans-serif"
+        style="font-family:'Plus Jakarta Sans', sans-serif" aria-pressed="true">Jakarta</button><button type="button"
+        class="tile" data-font="'Inter', sans-serif" style="font-family:'Inter', sans-serif"
+        aria-pressed="false">Inter</button><button type="button" class="tile" data-font="'DM Sans', sans-serif"
+        style="font-family:'DM Sans', sans-serif" aria-pressed="false">DM Sans</button><button type="button"
+        class="tile" data-font="'Lato', sans-serif" style="font-family:'Lato', sans-serif"
+        aria-pressed="false">Lato</button><button type="button" class="tile"
+        data-font="'Source Serif 4', Georgia, serif" style="font-family:'Source Serif 4', Georgia, serif"
+        aria-pressed="false">Serif</button></div>
     <h3>Images</h3>
-    <div class="tiles"><button type="button" class="tile" id="btnUploadPhoto">Photo</button><button type="button" class="tile" id="btnUploadLogo">UCSY logo</button></div>
+    <div class="tiles two"><button type="button" class="tile" id="btnUploadPhoto">Photo</button><button type="button"
+        class="tile" id="btnUploadLogo">UCSY logo</button></div>
   </div>
-  <div class="cv-card cv-menu" id="dlMenu" data-glass data-glass-animate="true" data-glass-shape="custom" data-glass-corner="2"
-    data-glass-blur="2" data-glass-opacity="0.6" data-glass-adaptive="false" data-glass-depth="32" data-glass-bezel="24" role="group" aria-label="Download CV">
+  <div class="cv-card cv-menu" id="dlMenu" data-glass data-glass-animate="true" data-glass-shape="squircle"
+    data-glass-blur="2" data-glass-opacity="0.6" data-glass-adaptive="false" data-glass-depth="32" data-glass-bezel="24"
+    role="group" aria-label="Download CV">
     <button type="button" class="item" data-export="pdf"><i>PDF</i>Save as PDF</button>
     <button type="button" class="item" data-export="docx"><i class="doc">DOC</i>Download DOCX</button>
   </div>
@@ -690,30 +1034,51 @@
 
               <div class="contact-row">
                 <span class="contact-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
                   +959 269 102 492 &nbsp;/&nbsp; +959 955 497 866
                 </span>
                 <a class="contact-item" href="mailto:yewontaung798@gmail.com">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
                   yewontaung798@gmail.com
                 </a>
               </div>
 
               <div class="links-grid">
                 <a class="link-pill" href="https://yewontaung.github.io/">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path
+                      d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  </svg>
                   yewontaung.github.io
                 </a>
                 <a class="link-pill" href="https://github.com/yewontaung">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                    <path d="M9 18c-4.51 2-5-2-7-2" />
+                  </svg>
                   github.com/yewontaung
                 </a>
                 <a class="link-pill" href="https://www.linkedin.com/in/ye-wont-aung-40533b432">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
                   linkedin.com/in/ye-wont-aung-40533b432
                 </a>
                 <a class="link-pill" href="https://t.me/yewontaung">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m22 2-7 20-4-9-9-4Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
                   t.me/yewontaung
                 </a>
               </div>
@@ -721,7 +1086,8 @@
 
             <label class="photo-label" title="Click to upload a different photo">
               <input type="file" id="photoInput" accept="image/*" style="display:none" />
-              <img id="photoPreview" src="assets/hero.png" alt="Ye Wont Aung" onerror="this.onerror=null; this.src='assets/hero-placeholder.svg'" />
+              <img id="photoPreview" src="assets/hero.png" alt="Ye Wont Aung"
+                onerror="this.onerror=null; this.src='assets/hero-placeholder.svg'" />
             </label>
           </header>
 
@@ -729,9 +1095,12 @@
           <section>
             <div class="sec-title">Summary</div>
             <ul class="summary-list">
-              <li><strong>Backend &amp; Full-Stack:</strong> Build backend APIs and full-stack web apps using Java, Spring Boot, Python (FastAPI/Django), React/Next.js, and MySQL.</li>
-              <li><strong>AI &amp; Machine Learning:</strong> Develop NLP data pipelines, fine-tune Intent/NER models with Streamlit demos, and accelerate workflows via AI agents.</li>
-              <li><strong>Networking &amp; Systems:</strong> Engineered LAN-based peer-to-peer distributed systems (JavaRMI, JavaFX) alongside IoT/AIoT academic projects.</li>
+              <li><strong>Backend &amp; Full-Stack:</strong> Build backend APIs and full-stack web apps using Java,
+                Spring Boot, Python (FastAPI/Django), React/Next.js, and MySQL.</li>
+              <li><strong>AI &amp; Machine Learning:</strong> Develop NLP data pipelines, fine-tune Intent/NER models
+                with Streamlit demos, and accelerate workflows via AI agents.</li>
+              <li><strong>Networking &amp; Systems:</strong> Engineered LAN-based peer-to-peer distributed systems
+                (JavaRMI, JavaFX) alongside IoT/AIoT academic projects.</li>
             </ul>
           </section>
 
@@ -743,11 +1112,14 @@
                 <div class="edu-left">
                   <label class="ucsy-logo-label" title="Click to swap UCSY logo">
                     <input type="file" id="logoInput" accept="image/*" style="display:none" />
-                    <img id="logoPreview" src="https://upload.wikimedia.org/wikipedia/en/9/9c/UCSY_Logo.jpg" referrerpolicy="no-referrer" alt="UCSY Logo" onerror="this.onerror=null; this.src='assets/ucsy-logo.png'" />
+                    <img id="logoPreview" src="https://upload.wikimedia.org/wikipedia/en/9/9c/UCSY_Logo.jpg"
+                      referrerpolicy="no-referrer" alt="UCSY Logo"
+                      onerror="this.onerror=null; this.src='assets/ucsy-logo.png'" />
                   </label>
                   <div>
                     <div class="edu-school">University of Computer Studies, Yangon (UCSY)</div>
-                    <div class="edu-degree">B.C.Sc. · Computer Science — <strong>Major in Knowledge Engineering</strong></div>
+                    <div class="edu-degree">B.C.Sc. · Computer Science — <strong>Major in Knowledge Engineering</strong>
+                    </div>
                     <div class="edu-minimal">2019 – Present · Final Year (Sem 9)</div>
                   </div>
                 </div>
@@ -773,16 +1145,19 @@
             <div class="sec-title">Technical Skills</div>
             <div class="skills-grid">
               <div class="skill-cat">Backend &amp; APIs</div>
-              <div class="skill-items">Java &amp; Java EE, Spring Boot, Python, FastAPI, Django, RESTful APIs (also Laravel, NestJS)</div>
+              <div class="skill-items">Java &amp; Java EE, Spring Boot, Python, FastAPI, Django, RESTful APIs (also
+                Laravel, NestJS)</div>
 
               <div class="skill-cat">Frontend &amp; Data</div>
               <div class="skill-items">React.js, Next.js, TypeScript, MySQL, JavaFX</div>
 
               <div class="skill-cat">Networking &amp; Systems</div>
-              <div class="skill-items">Distributed Systems, LAN Client-Server, JavaRMI, IoT / AIoT, Docker (Learning), React Native (Learning)</div>
+              <div class="skill-items">Distributed Systems, LAN Client-Server, JavaRMI, IoT / AIoT, Docker (Learning),
+                React Native (Learning)</div>
 
               <div class="skill-cat">AI &amp; Dev Tools</div>
-              <div class="skill-items">NLP Pipelines (Intent &amp; NER), Streamlit, Antigravity (VS Code), Codex CLI, Claude, Git</div>
+              <div class="skill-items">NLP Pipelines (Intent &amp; NER), Streamlit, Antigravity (VS Code), Codex CLI,
+                Claude, Git</div>
             </div>
           </section>
 
@@ -795,8 +1170,10 @@
                 <div class="project-title">ATCM Banking NLU Model</div>
                 <ul class="project-bullets">
                   <li>Built a custom data cleaning and preprocessing pipeline for banking domain text queries.</li>
-                  <li>Fine-tuned a pretrained language model for Intent Classification and Named Entity Recognition (NER).</li>
-                  <li>Created an interactive Streamlit web UI to inspect model metrics and demonstrate real-time inference.</li>
+                  <li>Fine-tuned a pretrained language model for Intent Classification and Named Entity Recognition
+                    (NER).</li>
+                  <li>Created an interactive Streamlit web UI to inspect model metrics and demonstrate real-time
+                    inference.</li>
                 </ul>
                 <div class="project-tech"><strong>Tech:</strong> Python, Pretrained NLP Model, Streamlit</div>
               </article>
@@ -804,28 +1181,34 @@
               <article class="project-item p-travella">
                 <div class="project-title">Travella — Travel Booking Platform</div>
                 <ul class="project-bullets">
-                  <li>Developed a full-stack web application to explore curated travel packages and book tickets online.</li>
+                  <li>Developed a full-stack web application to explore curated travel packages and book tickets online.
+                  </li>
                   <li>Implemented a human-confirmed payment verification workflow for secure booking approval.</li>
                   <li>Built structured REST API endpoints and database schemas for packages and reservations.</li>
                 </ul>
-                <div class="project-tech"><strong>Tech:</strong> [Frontend, Backend API, MySQL]</div>
+                <div class="project-tech"><strong>Tech:</strong> Python, Django, Channels, Bootstrap, SQLite</div>
               </article>
 
               <article class="project-item p-4safe">
                 <div class="project-title">4Safe — Women Safety Mobile App</div>
                 <ul class="project-bullets">
-                  <li>Engineered a mobile safety app that detects unusual device motion to trigger automated SOS alerts.</li>
-                  <li>Integrated real-time GPS location sharing to emergency contacts whenever online connectivity is detected.</li>
+                  <li>Engineered a mobile safety app that detects unusual device motion to trigger automated SOS alerts.
+                  </li>
+                  <li>Integrated real-time GPS location sharing to emergency contacts whenever online connectivity is
+                    detected.</li>
                   <li>Designed lightweight background monitoring for fast, reliable emergency response.</li>
                 </ul>
-                <div class="project-tech"><strong>Tech:</strong> [Mobile Stack, Motion Sensor API, GPS]</div>
+                <div class="project-tech"><strong>Tech:</strong> React Native, Expo, TypeScript, Expo Notifications
+                </div>
               </article>
 
               <article class="project-item p-p2p">
                 <div class="project-title">Distributed P2P Voting Platform</div>
                 <ul class="project-bullets">
-                  <li>Architected a peer-to-peer voting system operating as a distributed application over a Local Area Network (LAN).</li>
-                  <li>Implemented remote object communication and vote synchronization across nodes using JavaRMI and Spring.</li>
+                  <li>Architected a peer-to-peer voting system operating as a distributed application over a Local Area
+                    Network (LAN).</li>
+                  <li>Implemented remote object communication and vote synchronization across nodes using JavaRMI and
+                    Spring.</li>
                   <li>Built an intuitive desktop user interface with JavaFX for casting and monitoring LAN votes.</li>
                 </ul>
                 <div class="project-tech"><strong>Tech:</strong> Java, JavaFX, JavaRMI, Spring, LAN Networking</div>
@@ -851,10 +1234,10 @@
 
       const themes = {
         clean: { bg: '#ffffff', ink: '#0f172a', body: '#334155', muted: '#64748b', accent: '#9f1239', card: '#f8fafc' },
-        warm:  { bg: '#fdfbf7', ink: '#1c1917', body: '#44403c', muted: '#78716c', accent: '#b45309', card: '#f5f0e6' },
+        warm: { bg: '#fdfbf7', ink: '#1c1917', body: '#44403c', muted: '#78716c', accent: '#b45309', card: '#f5f0e6' },
         slate: { bg: '#f8fafc', ink: '#0f172a', body: '#334155', muted: '#64748b', accent: '#0369a1', card: '#ffffff' },
-        navy:  { bg: '#ffffff', ink: '#0f172a', body: '#1e293b', muted: '#475569', accent: '#1d4ed8', card: '#eff6ff' },
-        dark:  { bg: '#0f172a', ink: '#f8fafc', body: '#cbd5e1', muted: '#94a3b8', accent: '#38bdf8', card: '#1e293b' }
+        navy: { bg: '#ffffff', ink: '#0f172a', body: '#1e293b', muted: '#475569', accent: '#1d4ed8', card: '#eff6ff' },
+        dark: { bg: '#0f172a', ink: '#f8fafc', body: '#cbd5e1', muted: '#94a3b8', accent: '#38bdf8', card: '#1e293b' }
       };
 
       const photoInput = document.getElementById('photoInput');
@@ -883,7 +1266,10 @@
         left = Math.max(12, Math.min(left, innerWidth - w - 12));
         card.style.left = left + 'px';
         card.style.top = top + 'px';
-        card.style.transformOrigin = (b.left + b.width / 2 - left) + 'px ' + (top > innerHeight / 2 ? '100%' : '0');
+        /* Keep transform-origin centred: glass.js stretches around it. Only the opening offset leans to the button */
+        const lean = Math.max(-w / 2, Math.min(b.left + b.width / 2 - left - w / 2, w / 2));
+        card.style.setProperty('--from-x', lean + 'px');
+        card.style.setProperty('--from-y', (top > innerHeight / 2 ? h / 2 : -h / 2) + 'px');
       }
       all('[data-card]').forEach(btn => btn.addEventListener('click', () => {
         const wasOpen = openBtn === btn;
@@ -895,14 +1281,18 @@
         btn.setAttribute('aria-expanded', 'true');
         openBtn = btn;
       }));
-      /* Dragging the glass menu is only for the effect: it must not pick an item or close the menu */
-      const menu = $('dlMenu');
+      /* Without corner-shape the large squircle radius turns into a near circle that clips the content */
+      if (!CSS.supports('corner-shape', 'superellipse(2)')) $('styleCard').dataset.glassRadius = '32';
+      /* Dragging a glass card is only for the effect: it must not pick an item or close the card */
       let from = null, dragged = false;
-      menu.addEventListener('pointerdown', e => { from = { x: e.clientX, y: e.clientY }; dragged = false; });
+      addEventListener('pointerdown', e => {
+        dragged = false;
+        from = e.target.closest('.cv-card') ? { x: e.clientX, y: e.clientY } : null;
+      }, true);
       addEventListener('pointermove', e => { if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 6) dragged = true; });
       addEventListener('pointerup', () => { from = null; });
       addEventListener('pointercancel', () => { from = null; });
-      menu.addEventListener('dragstart', e => e.preventDefault());
+      all('.cv-card').forEach(c => c.addEventListener('dragstart', e => e.preventDefault()));
       addEventListener('click', e => {
         if (dragged && e.detail) { e.stopPropagation(); e.preventDefault(); }
         dragged = false;
@@ -946,6 +1336,10 @@
       const shapeDownload = () => { $('dlGlass').dataset.glassShape = narrow.matches ? 'circle' : 'pill'; };
       narrow.addEventListener('change', shapeDownload);
       shapeDownload();
+
+      const animateStyle = () => { $('styleCard').dataset.glassAnimate = String(!narrow.matches); };
+      narrow.addEventListener('change', animateStyle);
+      animateStyle();
 
       /* Image Uploads */
       document.getElementById('btnUploadPhoto').addEventListener('click', function () { photoInput.click(); });
@@ -1145,7 +1539,14 @@
 
       async function exportDocx() {
         const selectedFont = currentFont;
-        const accentHex = themes[currentTheme].accent.slice(1).toUpperCase();
+        const theme = themes[currentTheme];
+        const hex = c => c.slice(1).toUpperCase();
+        const [bgHex, inkHex, bodyHex, mutedHex, accentHex, cardHex] =
+          ['bg', 'ink', 'body', 'muted', 'accent', 'card'].map(k => hex(theme[k]));
+        /* Same as the page's translucent divider, flattened onto the theme background */
+        const lineHex = [0, 2, 4].map((i, n) =>
+          Math.round(parseInt(bgHex.slice(i, i + 2), 16) * .78 + [100, 116, 139][n] * .22)
+            .toString(16).padStart(2, '0')).join('').toUpperCase();
 
         const photoBytes = uploadedPhotoBytes || await fetchAssetBytes('assets/hero.png');
         const logoBytes = uploadedLogoBytes || await fetchAssetBytes('assets/ucsy-logo.png');
@@ -1165,36 +1566,36 @@
         } = window.docx;
 
         const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
-        const lightLine = { style: BorderStyle.SINGLE, size: 4, color: "CBD5E1" };
+        const lightLine = { style: BorderStyle.SINGLE, size: 4, color: lineHex };
 
         const roleTitle = "Full-Stack Developer | AI & Machine Learning";
 
         const summaryBullets = [
-              ["Backend & Full-Stack: ", "Build backend APIs and full-stack web apps using Java, Spring Boot, Python (FastAPI/Django), React/Next.js, and MySQL."],
-              ["AI & Machine Learning: ", "Develop NLP data pipelines, fine-tune Intent/NER models with Streamlit demos, and accelerate workflows via AI agents."],
-              ["Networking & Systems: ", "Engineered LAN-based peer-to-peer distributed systems (JavaRMI, JavaFX) alongside IoT/AIoT academic projects."]
-            ];
+          ["Backend & Full-Stack: ", "Build backend APIs and full-stack web apps using Java, Spring Boot, Python (FastAPI/Django), React/Next.js, and MySQL."],
+          ["AI & Machine Learning: ", "Develop NLP data pipelines, fine-tune Intent/NER models with Streamlit demos, and accelerate workflows via AI agents."],
+          ["Networking & Systems: ", "Engineered LAN-based peer-to-peer distributed systems (JavaRMI, JavaFX) alongside IoT/AIoT academic projects."]
+        ];
 
         const skillRows = [
-              ["Backend & APIs", "Java & Java EE, Spring Boot, Python, FastAPI, Django, RESTful APIs (also Laravel, NestJS)"],
-              ["Frontend & Data", "React.js, Next.js, TypeScript, MySQL, JavaFX"],
-              ["Networking & Systems", "Distributed Systems, LAN Client-Server, JavaRMI, IoT / AIoT, Docker (Learning), React Native (Learning)"],
-              ["AI & Dev Tools", "NLP Pipelines (Intent & NER), Streamlit, Antigravity (VS Code), Codex CLI, Claude, Git"]
-            ];
+          ["Backend & APIs", "Java & Java EE, Spring Boot, Python, FastAPI, Django, RESTful APIs (also Laravel, NestJS)"],
+          ["Frontend & Data", "React.js, Next.js, TypeScript, MySQL, JavaFX"],
+          ["Networking & Systems", "Distributed Systems, LAN Client-Server, JavaRMI, IoT / AIoT, Docker (Learning), React Native (Learning)"],
+          ["AI & Dev Tools", "NLP Pipelines (Intent & NER), Streamlit, Antigravity (VS Code), Codex CLI, Claude, Git"]
+        ];
 
         const projects = [
-              { title: "ATCM Banking NLU Model", bullets: ["Built a custom data cleaning and preprocessing pipeline for banking domain text queries.", "Fine-tuned a pretrained language model for Intent Classification and Named Entity Recognition (NER).", "Created an interactive Streamlit web UI to inspect model metrics and demonstrate real-time inference."], tech: "Python, Pretrained NLP Model, Streamlit" },
-              { title: "Travella — Travel Booking Platform", bullets: ["Developed a full-stack web application to explore curated travel packages and book tickets online.", "Implemented a human-confirmed payment verification workflow for secure booking approval.", "Built structured REST API endpoints and database schemas for packages and reservations."], tech: "[Frontend, Backend API, MySQL]" },
-              { title: "4Safe — Women Safety Mobile App", bullets: ["Engineered a mobile safety app that detects unusual device motion to trigger automated SOS alerts.", "Integrated real-time GPS location sharing to emergency contacts whenever online connectivity is detected.", "Designed lightweight background monitoring for fast, reliable emergency response."], tech: "[Mobile Stack, Motion Sensor API, GPS]" },
-              { title: "Distributed P2P Voting Platform", bullets: ["Architected a peer-to-peer voting system operating as a distributed application over a Local Area Network (LAN).", "Implemented remote object communication and vote synchronization across nodes using JavaRMI and Spring.", "Built an intuitive desktop user interface with JavaFX for casting and monitoring LAN votes."], tech: "Java, JavaFX, JavaRMI, Spring, LAN Networking" }
-            ];
+          { title: "ATCM Banking NLU Model", bullets: ["Built a custom data cleaning and preprocessing pipeline for banking domain text queries.", "Fine-tuned a pretrained language model for Intent Classification and Named Entity Recognition (NER).", "Created an interactive Streamlit web UI to inspect model metrics and demonstrate real-time inference."], tech: "Python, Pretrained NLP Model, Streamlit" },
+          { title: "Travella — Travel Booking Platform", bullets: ["Developed a full-stack web application to explore curated travel packages and book tickets online.", "Implemented a human-confirmed payment verification workflow for secure booking approval.", "Built structured REST API endpoints and database schemas for packages and reservations."], tech: "Python, Django, Channels, Bootstrap, SQLite" },
+          { title: "4Safe — Women Safety Mobile App", bullets: ["Engineered a mobile safety app that detects unusual device motion to trigger automated SOS alerts.", "Integrated real-time GPS location sharing to emergency contacts whenever online connectivity is detected.", "Designed lightweight background monitoring for fast, reliable emergency response."], tech: "React Native, Expo, TypeScript, Expo Notifications" },
+          { title: "Distributed P2P Voting Platform", bullets: ["Architected a peer-to-peer voting system operating as a distributed application over a Local Area Network (LAN).", "Implemented remote object communication and vote synchronization across nodes using JavaRMI and Spring.", "Built an intuitive desktop user interface with JavaFX for casting and monitoring LAN votes."], tech: "Java, JavaFX, JavaRMI, Spring, LAN Networking" }
+        ];
 
         function secHeading(text) {
           return new Paragraph({
             spacing: { before: 190, after: 70 },
             children: [
               new TextRun({ text: "▌ ", color: accentHex, bold: true, size: 19.5, font: selectedFont }),
-              new TextRun({ text: text.toUpperCase(), color: "0F172A", bold: true, size: 19.5, font: selectedFont })
+              new TextRun({ text: text.toUpperCase(), color: inkHex, bold: true, size: 19.5, font: selectedFont })
             ]
           });
         }
@@ -1205,39 +1606,45 @@
             margins: { top: 70, bottom: 105, left: 60, right: 150 },
             borders: { top: noBorder, left: noBorder, right: noBorder, bottom: addBottomBorder ? lightLine : noBorder },
             children: [
-              new Paragraph({ spacing: { after: 50 }, children: [new TextRun({ text: p.title, bold: true, size: 20, color: "0F172A", font: selectedFont })] }),
+              new Paragraph({ spacing: { after: 50 }, children: [new TextRun({ text: p.title, bold: true, size: 20, color: inkHex, font: selectedFont })] }),
               ...p.bullets.map(function (b) {
-                return new Paragraph({ spacing: { after: 38 }, children: [new TextRun({ text: "– " + b, size: 17.5, color: "334155", font: selectedFont })] });
+                return new Paragraph({ spacing: { after: 38 }, children: [new TextRun({ text: "– " + b, size: 17.5, color: bodyHex, font: selectedFont })] });
               }),
               new Paragraph({
                 spacing: { before: 35 },
                 children: [
-                  new TextRun({ text: "Tech: ", bold: true, size: 17, color: "0F172A", font: selectedFont }),
-                  new TextRun({ text: p.tech, size: 17, color: "64748B", font: selectedFont })
+                  new TextRun({ text: "Tech: ", bold: true, size: 17, color: inkHex, font: selectedFont }),
+                  new TextRun({ text: p.tech, size: 17, color: mutedHex, font: selectedFont })
                 ]
               })
             ]
           });
         }
 
-        const text = (value, size, color = "64748B") => new TextRun({ text: value, size, color, font: selectedFont });
+        const text = (value, size, color = mutedHex) => new TextRun({ text: value, size, color, font: selectedFont });
         const link = (url, label, size) => new ExternalHyperlink({ link: url, children: [text(label, size, accentHex)] });
 
         const heroLeftChildren = [
-          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: "YE WONT AUNG", bold: true, size: 42, color: "0F172A", font: selectedFont })] }),
+          new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: "YE WONT AUNG", bold: true, size: 42, color: inkHex, font: selectedFont })] }),
           new Paragraph({ spacing: { after: 70 }, children: [new TextRun({ text: roleTitle, bold: true, size: 21, color: accentHex, font: selectedFont })] }),
-          new Paragraph({ spacing: { after: 40 }, children: [
-            text("Phone: +959 269 102 492 / +959 955 497 866   |   Email: ", 18, "334155"),
-            link("mailto:yewontaung798@gmail.com", "yewontaung798@gmail.com", 18)
-          ] }),
-          new Paragraph({ spacing: { after: 30 }, children: [
-            text("Portfolio: ", 17), link("https://yewontaung.github.io/", "yewontaung.github.io", 17),
-            text("   •   GitHub: ", 17), link("https://github.com/yewontaung", "github.com/yewontaung", 17)
-          ] }),
-          new Paragraph({ children: [
-            text("LinkedIn: ", 17), link("https://www.linkedin.com/in/ye-wont-aung-40533b432", "linkedin.com/in/ye-wont-aung-40533b432", 17),
-            text("   •   Telegram: ", 17), link("https://t.me/yewontaung", "t.me/yewontaung", 17)
-          ] })
+          new Paragraph({
+            spacing: { after: 40 }, children: [
+              text("Phone: +959 269 102 492 / +959 955 497 866   |   Email: ", 18, bodyHex),
+              link("mailto:yewontaung798@gmail.com", "yewontaung798@gmail.com", 18)
+            ]
+          }),
+          new Paragraph({
+            spacing: { after: 30 }, children: [
+              text("Portfolio: ", 17), link("https://yewontaung.github.io/", "yewontaung.github.io", 17),
+              text("   •   GitHub: ", 17), link("https://github.com/yewontaung", "github.com/yewontaung", 17)
+            ]
+          }),
+          new Paragraph({
+            children: [
+              text("LinkedIn: ", 17), link("https://www.linkedin.com/in/ye-wont-aung-40533b432", "linkedin.com/in/ye-wont-aung-40533b432", 17),
+              text("   •   Telegram: ", 17), link("https://t.me/yewontaung", "t.me/yewontaung", 17)
+            ]
+          })
         ];
 
         const headerRowCells = [
@@ -1262,7 +1669,7 @@
 
         const eduCardChildren = [];
         const eduHeaderLine = [
-          new TextRun({ text: "University of Computer Studies, Yangon (UCSY)   ", bold: true, size: 20, color: "0F172A", font: selectedFont }),
+          new TextRun({ text: "University of Computer Studies, Yangon (UCSY)   ", bold: true, size: 20, color: inkHex, font: selectedFont }),
           new TextRun({ text: "[CGPA: 3.79]", bold: true, size: 18.5, color: accentHex, font: selectedFont })
         ];
 
@@ -1285,9 +1692,9 @@
           new Paragraph({
             spacing: { after: 30 },
             children: [
-              new TextRun({ text: "B.C.Sc. · Computer Science — ", size: 18, color: "334155", font: selectedFont }),
-              new TextRun({ text: "Major in Knowledge Engineering", bold: true, size: 18, color: "0F172A", font: selectedFont }),
-              new TextRun({ text: "   (2019 – Present · Final Year, Sem 9)", size: 16, color: "64748B", font: selectedFont })
+              new TextRun({ text: "B.C.Sc. · Computer Science — ", size: 18, color: bodyHex, font: selectedFont }),
+              new TextRun({ text: "Major in Knowledge Engineering", bold: true, size: 18, color: inkHex, font: selectedFont }),
+              new TextRun({ text: "   (2019 – Present · Final Year, Sem 9)", size: 16, color: mutedHex, font: selectedFont })
             ]
           }),
           new Paragraph({
@@ -1296,13 +1703,14 @@
             children: [
               new TextRun({
                 text: "Focus & Coursework: Data Structures & Algorithms · Programming Fundamentals · Distributed Systems & Networking · IoT & AIoT Projects · Web App Development",
-                size: 16.5, color: "475569", font: selectedFont
+                size: 16.5, color: bodyHex, font: selectedFont
               })
             ]
           })
         );
 
         const doc = new Document({
+          background: { color: bgHex },
           sections: [{
             properties: {
               page: {
@@ -1319,8 +1727,8 @@
                   spacing: { after: 50 },
                   children: [
                     new TextRun({ text: "•  ", bold: true, color: accentHex, size: 18, font: selectedFont }),
-                    new TextRun({ text: pair[0], bold: true, color: "0F172A", size: 18, font: selectedFont }),
-                    new TextRun({ text: pair[1], color: "334155", size: 18, font: selectedFont })
+                    new TextRun({ text: pair[0], bold: true, color: inkHex, size: 18, font: selectedFont }),
+                    new TextRun({ text: pair[1], color: bodyHex, size: 18, font: selectedFont })
                   ]
                 });
               }),
@@ -1332,7 +1740,7 @@
                   new TableRow({
                     children: [
                       new TableCell({
-                        shading: { type: ShadingType.CLEAR, fill: "F8FAFC" },
+                        shading: { type: ShadingType.CLEAR, fill: cardHex },
                         margins: { top: 105, bottom: 105, left: 150, right: 150 },
                         borders: {
                           top: lightLine, right: lightLine, bottom: lightLine,
@@ -1355,13 +1763,13 @@
                         width: { size: 26, type: WidthType.PERCENTAGE },
                         borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
                         margins: { top: 38, bottom: 38 },
-                        children: [new Paragraph({ children: [new TextRun({ text: pair[0], bold: true, size: 18, color: "0F172A", font: selectedFont })] })]
+                        children: [new Paragraph({ children: [new TextRun({ text: pair[0], bold: true, size: 18, color: inkHex, font: selectedFont })] })]
                       }),
                       new TableCell({
                         width: { size: 74, type: WidthType.PERCENTAGE },
                         borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
                         margins: { top: 38, bottom: 38 },
-                        children: [new Paragraph({ children: [new TextRun({ text: pair[1], size: 18, color: "334155", font: selectedFont })] })]
+                        children: [new Paragraph({ children: [new TextRun({ text: pair[1], size: 18, color: bodyHex, font: selectedFont })] })]
                       })
                     ]
                   });
@@ -1382,7 +1790,7 @@
                 spacing: { before: 90 },
                 border: { top: lightLine },
                 children: [
-                  new TextRun({ text: "More projects & case studies: ", size: 17, color: "64748B", font: selectedFont }),
+                  new TextRun({ text: "More projects & case studies: ", size: 17, color: mutedHex, font: selectedFont }),
                   link("https://yewontaung.github.io/projects.html", "yewontaung.github.io/projects.html", 17)
                 ]
               })
@@ -1403,4 +1811,5 @@
     });
   </script>
 </body>
+
 </html>
